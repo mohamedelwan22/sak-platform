@@ -1,6 +1,9 @@
 ﻿import { z } from "zod";
 import { optionalHttpUrl } from "../../../common/validators/index.js";
+import { assetTypeSlugSchema } from "../../cms/validators/index.js";
 
+// Legacy compatibility allowlist only. New categories come from AssetType rows;
+// this list merely keeps historical slugs accepted without a CMS record.
 export const LAND_ASSET_TYPES = [
   "land",
   "agricultural",
@@ -26,7 +29,15 @@ export const createLandSchema = z.object({
   titleEn: z.string().max(255).optional().default(""),
   descriptionAr: z.string().max(5000).optional().default(""),
   descriptionEn: z.string().max(5000).optional().default(""),
-  assetType: z.enum(LAND_ASSET_TYPES).optional().default("land"),
+  assetType: assetTypeSlugSchema.optional().default("land"),
+  unitCount: z.coerce.number().min(0).optional(),
+  unitPriceSak: z.coerce.number().positive().optional(),
+  minInvestmentUnits: z.coerce.number().min(1).optional(),
+  pricingStrategy: z.string().max(40).optional(),
+  financialConfigState: z.string().max(20).optional(),
+  investmentStartDate: z.string().date().nullable().optional(),
+  investmentClosingDate: z.string().date().nullable().optional(),
+  investmentStatus: z.string().max(20).optional(),
   country: z.string().min(1).max(255),
   city: z.string().max(255).optional().default(""),
   areaM2: z.coerce.number().min(0).max(1_000_000_000).optional().default(0),
@@ -54,7 +65,15 @@ export const updateLandSchema = z.object({
   titleEn: z.string().max(255).optional(),
   descriptionAr: z.string().max(5000).optional(),
   descriptionEn: z.string().max(5000).optional(),
-  assetType: z.enum(LAND_ASSET_TYPES).optional(),
+  assetType: assetTypeSlugSchema.optional(),
+  unitCount: z.coerce.number().min(0).optional(),
+  unitPriceSak: z.coerce.number().positive().optional(),
+  minInvestmentUnits: z.coerce.number().min(1).optional(),
+  pricingStrategy: z.string().max(40).optional(),
+  financialConfigState: z.string().max(20).optional(),
+  investmentStartDate: z.string().date().nullable().optional(),
+  investmentClosingDate: z.string().date().nullable().optional(),
+  investmentStatus: z.string().max(20).optional(),
   country: z.string().min(1).max(255).optional(),
   city: z.string().max(255).optional(),
   areaM2: z.coerce.number().min(0).max(1_000_000_000).optional(),
@@ -79,7 +98,7 @@ export const updateLandSchema = z.object({
 export const listLandsQuerySchema = z.object({
   search: z.string().max(255).optional(),
   status: z.enum(LAND_STATUSES).optional(),
-  assetType: z.enum(LAND_ASSET_TYPES).optional(),
+  assetType: assetTypeSlugSchema.optional(),
   projectId: z.string().uuid().optional(),
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -87,7 +106,7 @@ export const listLandsQuerySchema = z.object({
 
 export const publicLandsQuerySchema = z.object({
   country: z.string().max(255).optional(),
-  assetType: z.enum(LAND_ASSET_TYPES).optional(),
+  assetType: assetTypeSlugSchema.optional(),
   risk: z.enum(LAND_RISK_LEVELS).optional(),
   sort: z
     .enum(["created_at_asc", "created_at_desc", "expected_roi_desc", "expected_roi_asc"])

@@ -2,6 +2,28 @@ import { z } from "zod";
 
 const dangerousProtocols = ["javascript:", "data:", "vbscript:", "file:", "about:"];
 
+const validatedHttpUrl = z
+  .string()
+  .url({ message: "Invalid URL format" })
+  .refine(
+    (url) => {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Only http:// and https:// URLs are allowed" },
+  )
+  .refine(
+    (url) => {
+      const lower = url.toLowerCase();
+      return !dangerousProtocols.some((p) => lower.startsWith(p));
+    },
+    { message: "Dangerous URL protocol detected" },
+  );
+
 export const optionalHttpUrl = z
   .string()
   .optional()
@@ -12,31 +34,7 @@ export const optionalHttpUrl = z
     if (trimmed === "") return null;
     return trimmed;
   })
-  .pipe(
-    z
-      .string()
-      .url({ message: "Invalid URL format" })
-      .refine(
-        (url) => {
-          try {
-            const parsed = new URL(url);
-            return parsed.protocol === "http:" || parsed.protocol === "https:";
-          } catch {
-            return false;
-          }
-        },
-        { message: "Only http:// and https:// URLs are allowed" },
-      )
-      .refine(
-        (url) => {
-          const lower = url.toLowerCase();
-          return !dangerousProtocols.some((p) => lower.startsWith(p));
-        },
-        { message: "Dangerous URL protocol detected" },
-      )
-      .optional()
-      .nullable(),
-  );
+  .pipe(z.union([z.literal(null), validatedHttpUrl]));
 
 export const requiredHttpUrl = z
   .string()

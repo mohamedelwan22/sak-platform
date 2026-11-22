@@ -543,6 +543,15 @@ model Land {
   descriptionEn       String               @default("") @map("description_en")
   descriptionAr       String               @default("") @map("description_ar")
   assetType           String               @default("land") @map("asset_type") @db.VarChar(50)
+  assetTypeId         String?              @map("asset_type_id") @db.Uuid
+  unitCount           Decimal?             @map("unit_count") @db.Decimal(20, 4)
+  unitPriceSak        Decimal?             @map("unit_price_sak") @db.Decimal(20, 4)
+  minInvestmentUnits  Decimal?             @map("min_investment_units") @db.Decimal(20, 4)
+  pricingStrategy     String?              @default("sak_per_unit") @map("pricing_strategy") @db.VarChar(40)
+  financialConfigState String?             @default("unconfigured") @map("financial_config_state") @db.VarChar(20)
+  investmentStartDate DateTime?            @map("investment_start_date")
+  investmentClosingDate DateTime?          @map("investment_closing_date")
+  investmentStatus    String?              @default("draft") @map("investment_status") @db.VarChar(20)
   country             String
   city                String               @default("")
   areaM2              Decimal              @default(0) @map("area_m2") @db.Decimal(14, 2)
@@ -574,10 +583,12 @@ model Land {
   bookingRequests     BookingRequest[]     @relation("LandBookings")
   fieldValues         AssetFieldValue[]    @relation("LandFieldValues")
   investmentRequests  InvestmentRequest[]  @relation("LandInvestments")
+  assetTypeRef        AssetType?           @relation("AssetTypeLands", fields: [assetTypeId], references: [id], onDelete: SetNull)
 
   @@index([projectId])
   @@index([status])
   @@index([assetType])
+  @@index([assetTypeId])
   @@index([country])
   @@map("lands")
 }
@@ -1267,6 +1278,9 @@ model InvestmentRequest {
   landId                 String    @map("land_id") @db.Uuid
   brokerId               String?   @map("broker_id") @db.Uuid
   amountUsd              Decimal   @map("amount_usd") @db.Decimal(20, 8)
+  units                  Decimal?  @map("units") @db.Decimal(20, 4)
+  unitPriceSakSnapshot   Decimal?  @map("unit_price_sak_snapshot") @db.Decimal(20, 4)
+  assetPricingSnapshot   Json?     @map("asset_pricing_snapshot")
   source                 String    @default("platform") @map("source") @db.VarChar(20)
   status                 String    @default("submitted") @db.VarChar(30)
   reviewNote             String?   @map("review_note")
@@ -1327,6 +1341,7 @@ model AssetType {
   descriptionAr String?  @map("description_ar")
   isSystem      Boolean  @default(false) @map("is_system") // built-in types cannot be deleted
   isActive      Boolean  @default(true) @map("is_active")
+  isArchived    Boolean  @default(false) @map("is_archived")
   sortOrder     Int      @default(0) @map("sort_order")
   createdBy     String   @map("created_by") @db.Uuid
   createdAt     DateTime @default(now()) @map("created_at")
@@ -1334,8 +1349,10 @@ model AssetType {
 
   creator   User                   @relation("AssetTypeCreator", fields: [createdBy], references: [id])
   fieldDefs AssetFieldDefinition[]
+  lands     Land[]                 @relation("AssetTypeLands")
 
   @@index([isActive])
+  @@index([isActive, sortOrder])
   @@map("asset_types")
 }
 
@@ -1351,6 +1368,11 @@ model AssetFieldDefinition {
   isSearchable    Boolean  @default(false) @map("is_searchable")
   isFilterable    Boolean  @default(false) @map("is_filterable")
   isPublic        Boolean  @default(true) @map("is_public") // false = admin-only
+  isArchived      Boolean  @default(false) @map("is_archived")
+  placeholderEn   String?  @map("placeholder_en") @db.VarChar(150)
+  placeholderAr   String?  @map("placeholder_ar") @db.VarChar(150)
+  descriptionEn   String?  @map("description_en") @db.VarChar(500)
+  descriptionAr   String?  @map("description_ar") @db.VarChar(500)
   options         Json? // for select/multi_select: [{value,labelEn,labelAr}]
   validationRules Json?    @map("validation_rules") // {min,max,pattern,…}
   sortOrder       Int      @default(0) @map("sort_order")

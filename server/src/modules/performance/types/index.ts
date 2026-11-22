@@ -45,6 +45,8 @@ export interface RealizedPeriod {
 export interface PerformanceAsset {
   landId: string;
   titleAr: string;
+  /** Additive bilingual display label; calculations remain unchanged. */
+  assetTypeLabel: { en: string; ar: string };
   projectTitleAr: string | null;
   sakOwned: string;
   investedUsd: string;

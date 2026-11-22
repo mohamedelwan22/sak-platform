@@ -122,7 +122,8 @@ export const adminPhase04Api = {
 export const investmentRequestsApi = {
   create: (data: {
     landId: string;
-    amountUsd: number;
+    amountUsd?: number;
+    units?: number;
     brokerId?: string | null;
     source?: string;
   }) => apiClient.post("/investment-requests", data),

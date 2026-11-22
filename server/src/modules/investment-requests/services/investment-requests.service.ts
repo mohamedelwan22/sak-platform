@@ -4,6 +4,10 @@ import { NotFoundError, ValidationError, ConflictError, AppError } from "../../.
 import { toDecimal } from "../../../lib/money.js";
 import { pricingService } from "../../../services/pricing.service.js";
 import {
+  buildAssetPricingSnapshot,
+  validateUnits,
+} from "../../../services/asset-pricing.service.js";
+import {
   createNotificationIfPreferred,
   type PreferrableClient,
 } from "../../notifications/services/notification-preference.service.js";
@@ -89,11 +93,27 @@ async function notifyAdmins(client: PreferrableClient, title: string, message: s
 export class InvestmentRequestsService {
   async create(
     userId: string,
-    input: { landId: string; amountUsd: number; brokerId?: string | null; source?: string },
+    input: {
+      landId: string;
+      amountUsd?: number;
+      units?: number;
+      brokerId?: string | null;
+      source?: string;
+    },
   ) {
     if (!input.landId) throw new ValidationError("Asset is required");
-    const amount = toDecimal(Number(input.amountUsd));
-    if (!amount.greaterThan(0)) throw new ValidationError("Amount must be positive");
+
+    const hasAmountUsd = input.amountUsd !== undefined && input.amountUsd !== null;
+    const hasUnits = input.units !== undefined && input.units !== null;
+    if (hasAmountUsd === hasUnits) {
+      throw new ValidationError("Provide exactly one of amountUsd or units");
+    }
+
+    let amount: Prisma.Decimal | undefined;
+    if (!hasUnits) {
+      amount = toDecimal(Number(input.amountUsd));
+      if (!amount!.greaterThan(0)) throw new ValidationError("Amount must be positive");
+    }
 
     const land = await prisma.land.findUnique({ where: { id: input.landId } });
     if (!land) throw new NotFoundError("Asset not found");
@@ -118,21 +138,56 @@ export class InvestmentRequestsService {
       brokerId = broker.id;
     }
 
+    // The global gold-linked price is needed for the USD display amount. For unit-based
+    // requests it is never used to derive SAK quantity at execution time.
+    let currentSakPrice: Prisma.Decimal | null = null;
+    if (hasUnits || source === "marketplace") {
+      currentSakPrice = await pricingService.getCurrentSakPrice();
+    }
+
+    let requiredSak: Prisma.Decimal | null = null;
+    let unitsSnapshot: Prisma.Decimal | null = null;
+    let unitPriceSakSnapshot: Prisma.Decimal | null = null;
+    let assetPricingSnapshot: Prisma.InputJsonValue | null = null;
+
+    if (hasUnits) {
+      const unitsValue = Number(input.units);
+      if (!Number.isFinite(unitsValue)) {
+        throw new ValidationError("Units must be a valid number");
+      }
+      const validation = validateUnits(land as unknown as Record<string, unknown>, unitsValue);
+      requiredSak = validation.requiredSak;
+      unitsSnapshot = new Prisma.Decimal(String(unitsValue));
+      unitPriceSakSnapshot = new Prisma.Decimal(String(land.unitPriceSak ?? 1));
+      assetPricingSnapshot = buildAssetPricingSnapshot(
+        land as unknown as Record<string, unknown>,
+        unitsValue,
+        requiredSak,
+      ) as Prisma.InputJsonValue;
+      amount = new Prisma.Decimal(currentSakPrice!.toString()).mul(requiredSak);
+    }
+
     let paymentStatus: string = INVESTMENT_PAYMENT_STATUSES.PENDING;
     let paymentMethod: string | null = null;
 
     // Marketplace source: funds come from the investor's wallet SAK balance (pre-cleared
     // via prior deposit/payment-request flow). Validate balance and auto-confirm payment.
     if (source === "marketplace") {
-      const price = await pricingService.getCurrentSakPrice();
-      const sakQty = Math.floor(Number(toDecimal(amount.toString()).dividedBy(price)));
-      if (sakQty < 1)
-        throw new ValidationError("Amount is below the minimum investable SAK quantity");
+      let walletRequiredSak: Prisma.Decimal;
+      if (hasUnits) {
+        walletRequiredSak = requiredSak!;
+      } else {
+        const price = new Prisma.Decimal(currentSakPrice!.toString());
+        const sakQty = Math.floor(Number(new Prisma.Decimal(amount!.toString()).dividedBy(price)));
+        if (sakQty < 1)
+          throw new ValidationError("Amount is below the minimum investable SAK quantity");
+        walletRequiredSak = new Prisma.Decimal(sakQty);
+      }
 
       const wallet = await prisma.wallet.findUnique({ where: { userId } });
       if (!wallet) throw new NotFoundError("Wallet not found");
       const availableSak = wallet.balance.sub(wallet.frozenBalance);
-      if (availableSak.lessThan(sakQty)) {
+      if (availableSak.lessThan(walletRequiredSak)) {
         throw new AppError(
           "Insufficient wallet SAK balance for this purchase",
           400,
@@ -156,7 +211,12 @@ export class InvestmentRequestsService {
         userId,
         landId: input.landId,
         brokerId,
-        amountUsd: amount,
+        amountUsd: amount!,
+        ...(hasUnits && {
+          units: unitsSnapshot!,
+          unitPriceSakSnapshot: unitPriceSakSnapshot!,
+          assetPricingSnapshot: assetPricingSnapshot!,
+        }),
         source,
         status: "submitted",
         paymentStatus,
@@ -187,7 +247,7 @@ export class InvestmentRequestsService {
     await notifyAdmins(
       prisma,
       "طلب استثمار جديد",
-      `تم استلام طلب استثمار جديد بقيمة ${amount.toString()} USD — بانتظار الدفع والمراجعة.`,
+      `تم استلام طلب استثمار جديد بقيمة ${amount!.toString()} USD — بانتظار الدفع والمراجعة.`,
     );
     await auditService.log({
       actorId: userId,
@@ -544,17 +604,67 @@ export class InvestmentRequestsService {
         }
         const price = await pricingService.getCurrentSakPriceOrNull();
         if (!price) throw new AppError("SAK price unavailable", 503, true, "PRICE_UNAVAILABLE");
-        const sakQty = Math.floor(Number(toDecimal(request.amountUsd.toString()).dividedBy(price)));
-        if (sakQty < 1)
-          throw new ValidationError("Amount is below the minimum investable SAK quantity");
+
+        // Lock the mutable rows before revalidating. The conditional decrement below
+        // remains the final guard against two executions consuming the last units.
+        await tx.$queryRaw`SELECT id FROM "lands" WHERE id = ${request.landId} FOR UPDATE`;
+        if (request.source === "marketplace") {
+          await tx.$queryRaw`SELECT id FROM "wallets" WHERE user_id = ${request.userId} FOR UPDATE`;
+        }
+
         const land = await tx.land.findUnique({ where: { id: request.landId } });
         if (!land || !["active", "partially_sold"].includes(land.status)) {
           throw new AppError("Asset is not available for investment", 409, true, "INVALID_STATUS");
         }
-        if (Number(land.availableSak) < sakQty) {
+
+        let requiredSak: Prisma.Decimal;
+        const snapshot = request.assetPricingSnapshot as Record<string, unknown> | null;
+        const hasStoredUnits = request.units != null && request.unitPriceSakSnapshot != null;
+
+        if (hasStoredUnits) {
+          // Revalidate against the live asset (status/dates/inventory) but keep the
+          // immutable SAK price and minimum from the request snapshot.
+          const storedUnits = new Prisma.Decimal(request.units!.toString());
+          const storedPrice = new Prisma.Decimal(request.unitPriceSakSnapshot!.toString());
+          const snapshotMinimum = snapshot?.minInvestmentUnits;
+          const validation = validateUnits(
+            {
+              ...(land as unknown as Record<string, unknown>),
+              unitPriceSak: storedPrice,
+              minInvestmentUnits:
+                snapshotMinimum === undefined || snapshotMinimum === null
+                  ? storedUnits
+                  : new Prisma.Decimal(String(snapshotMinimum)),
+            },
+            storedUnits,
+          );
+          requiredSak = validation.requiredSak;
+        } else {
+          const amount = new Prisma.Decimal(request.amountUsd.toString());
+          const currentPrice = new Prisma.Decimal(price.toString());
+          const legacyQty = Math.floor(Number(amount.dividedBy(currentPrice)));
+          if (legacyQty < 1)
+            throw new ValidationError("Amount is below the minimum investable SAK quantity");
+          requiredSak = new Prisma.Decimal(legacyQty);
+        }
+
+        const availableBefore = new Prisma.Decimal(land.availableSak.toString());
+        if (availableBefore.lessThan(requiredSak)) {
           throw new AppError("Insufficient inventory", 409, true, "INSUFFICIENT_INVENTORY");
         }
-        // Execute through the existing financial flow: decrement inventory + holding + transaction + order.
+
+        const inventoryUpdate = await tx.land.updateMany({
+          where: { id: land.id, availableSak: { gte: requiredSak } },
+          data: { availableSak: { decrement: requiredSak } },
+        });
+        if (inventoryUpdate.count === 0) {
+          throw new AppError("Insufficient inventory", 409, true, "INSUFFICIENT_INVENTORY");
+        }
+
+        const availableAfter = availableBefore.minus(requiredSak);
+        const sakQty = requiredSak.toNumber();
+
+        // Execute through the existing financial flow: holding + ledger + order.
         const maturityDate = new Date();
         maturityDate.setMonth(maturityDate.getMonth() + land.maturityMonths);
         const holding = await tx.holding.create({
@@ -568,18 +678,11 @@ export class InvestmentRequestsService {
             status: "active",
           },
         });
-        await tx.land.update({
-          where: { id: land.id },
-          data: {
-            availableSak: { decrement: sakQty },
-            status:
-              Number(land.availableSak) - sakQty === 0
-                ? "sold_out"
-                : land.status === "active"
-                  ? "partially_sold"
-                  : land.status,
-          },
-        });
+        if (availableAfter.equals(0)) {
+          await tx.land.update({ where: { id: land.id }, data: { status: "sold_out" } });
+        } else if (land.status === "active") {
+          await tx.land.update({ where: { id: land.id }, data: { status: "partially_sold" } });
+        }
         holdingId = holding.id;
 
         // Marketplace source: wallet SAK was pre-validated at create-time;

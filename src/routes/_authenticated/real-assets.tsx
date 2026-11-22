@@ -8,7 +8,9 @@ import { useSession } from "@/hooks/useAuth";
 import { fmtUSD, fmtSAK, fmtNum, fmtDate } from "@/lib/format";
 import { landImage } from "@/lib/images";
 import { holdingsApi } from "@/api/holdings.api";
-import { t } from "@/i18n";
+import { getLanguage, t } from "@/i18n";
+import { assetTypesQuery } from "@/lib/queries";
+import { categoryLabel } from "@/lib/asset-display";
 
 export const Route = createFileRoute("/_authenticated/real-assets")({
   component: RealAssetsPage,
@@ -61,27 +63,17 @@ interface RealAssetsResult {
   valuationDate: string | null;
 }
 
-const assetTypeLabels: Record<string, string> = {
-  land: t("_authenticatedReal-assets.k19"),
-  agricultural: t("_authenticatedReal-assets.k20"),
-  residential: t("_authenticatedReal-assets.k21"),
-  commercial: t("_authenticatedReal-assets.k22"),
-  villa: t("_authenticatedReal-assets.k23"),
-};
-
 const riskLabels: Record<string, string> = {
   low: t("_authenticatedReal-assets.k24"),
   medium: t("_authenticatedReal-assets.k25"),
   high: t("_authenticatedReal-assets.k26"),
 };
 
-function assetTypeLabel(type: string): string {
-  return assetTypeLabels[type] ?? type;
-}
-
 function RealAssetsPage() {
   const { session } = useSession();
   const userId = session?.user.id;
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
+  const locale = getLanguage();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery<RealAssetsResult>({
@@ -198,7 +190,7 @@ function RealAssetsPage() {
                     </div>
                     <div className="absolute bottom-3 end-3">
                       <span className="bg-background/80 rounded-md px-2 py-1 text-[11px] font-semibold text-foreground backdrop-blur">
-                        {assetTypeLabel(asset.assetType)}
+                        {categoryLabel(locale, asset.assetType, assetTypes)}
                       </span>
                     </div>
                   </div>

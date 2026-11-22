@@ -4,6 +4,7 @@ export interface PerformanceHolding {
   id: string;
   landId: string;
   landTitleAr: string | null;
+  assetType?: string | null;
   projectTitleAr: string | null;
   sakOwned: Prisma.Decimal;
   purchasePricePerSakUsd: Prisma.Decimal;

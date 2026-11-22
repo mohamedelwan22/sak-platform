@@ -8,6 +8,7 @@ import {
 import { HttpStatus } from "../../../common/responses/http-status.js";
 import { NotFoundError, ValidationError, ConflictError, AppError } from "../../../lib/errors.js";
 import { investmentRequestsService } from "../services/investment-requests.service.js";
+import { createInvestmentRequestSchema } from "../validators/index.js";
 import { prisma } from "../../../lib/prisma.js";
 import { LocalStorageService } from "../../../services/storage/local-storage.service.js";
 
@@ -37,10 +38,22 @@ export class InvestmentRequestsController {
         sendNotFound(res, "User not found");
         return;
       }
-      const { landId, amountUsd, brokerId, source } = req.body;
+      const parsed = createInvestmentRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        sendError(
+          res,
+          parsed.error.issues[0]?.message ?? "Invalid investment request",
+          400,
+          "VALIDATION_ERROR",
+        );
+        return;
+      }
+
+      const { landId, amountUsd, units, brokerId, source } = parsed.data;
       const r = await investmentRequestsService.create(userId, {
         landId,
         amountUsd,
+        units,
         brokerId: brokerId ?? null,
         source,
       });

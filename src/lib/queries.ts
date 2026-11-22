@@ -36,6 +36,37 @@ export const landsQuery = queryOptions({
   },
 });
 
+export const filteredLandsQuery = (params: {
+  assetType?: string;
+  country?: string;
+  risk?: string;
+  status?: string;
+}) =>
+  queryOptions({
+    queryKey: ["lands", params],
+    queryFn: async () => {
+      const res = await publicApi.lands(params);
+      const d = res.data.data;
+      return Array.isArray(d) ? d : ((d?.data as unknown[] | undefined) ?? []);
+    },
+  });
+
+export interface PublicAssetType {
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  nameByLocale?: { en?: string | null; ar?: string | null } | null;
+  assetCount?: number;
+}
+
+export const assetTypesQuery = queryOptions({
+  queryKey: ["asset-types"],
+  queryFn: async () => {
+    const res = await publicApi.assetTypes();
+    return (res.data.data ?? []) as PublicAssetType[];
+  },
+});
+
 export const landQuery = (id: string) =>
   queryOptions({
     queryKey: ["land", id],

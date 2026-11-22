@@ -11,7 +11,9 @@ import { fmtUSD, fmtSAK, fmtNum } from "@/lib/format";
 import { apiClient } from "@/api/client";
 import { holdingsApi } from "@/api/holdings.api";
 import { goldQuery, configQuery, sakPrice } from "@/lib/queries";
-import { t } from "@/i18n";
+import { getLanguage, t } from "@/i18n";
+import { assetTypesQuery } from "@/lib/queries";
+import { categoryLabel } from "@/lib/asset-display";
 
 export const Route = createFileRoute("/_authenticated/asset-allocation")({
   component: AssetAllocationPage,
@@ -49,6 +51,8 @@ function AssetAllocationPage() {
   const charts = useChartColors();
   const { session } = useSession();
   const userId = session?.user.id;
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
+  const locale = getLanguage();
   const { data: gold } = useQuery(goldQuery);
   const { data: config } = useQuery(configQuery);
   const livePrice = sakPrice(gold, config);
@@ -90,23 +94,16 @@ function AssetAllocationPage() {
 
   const byType = useMemo(() => {
     const assets = realAssets?.assets ?? [];
-    const typeLabels: Record<string, string> = {
-      land: t("_authenticatedAsset-allocation.k19"),
-      agricultural: t("_authenticatedAsset-allocation.k20"),
-      residential: t("_authenticatedAsset-allocation.k21"),
-      commercial: t("_authenticatedAsset-allocation.k22"),
-      villa: t("_authenticatedAsset-allocation.k23"),
-    };
     const map = new Map<string, { name: string; sak: number; value: number }>();
     for (const a of assets) {
-      const name = typeLabels[a.assetType] ?? a.assetType;
+      const name = categoryLabel(locale, a.assetType, assetTypes);
       const cur = map.get(name) ?? { name, sak: 0, value: 0 };
       cur.sak += Number(a.sakOwned) || 0;
       cur.value += a.currentValueUsd != null ? Number(a.currentValueUsd) : 0;
       map.set(name, cur);
     }
     return Array.from(map.values()).sort((a, b) => b.sak - a.sak);
-  }, [realAssets]);
+  }, [realAssets, assetTypes, locale]);
 
   const allocations = useMemo(() => summary?.assetAllocation ?? [], [summary]);
   const totalSak = Number(summary?.totalSakOwned ?? realAssets?.totalSakOwned ?? 0);

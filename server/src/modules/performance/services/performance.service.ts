@@ -1,5 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { roundMoney } from "../../../lib/money.js";
+import {
+  fallbackAssetLabel,
+  resolveAssetLabels,
+  type AssetLabel,
+} from "../../assets/services/asset-label.service.js";
 import type { IPerformanceRepository } from "../interfaces/index.js";
 import type {
   PerformanceAsset,
@@ -35,6 +40,10 @@ export class PerformanceService {
       this.performanceRepository.findPayoutsByUser(userId),
     ]);
 
+    const assetLabels = await resolveAssetLabels(
+      "en",
+      holdings.map((h) => h.assetType),
+    );
     const currentSakPrice = this.priceAt(goldHistory, sakConfigs, new Date());
     const latestGold = goldHistory.length > 0 ? goldHistory[goldHistory.length - 1] : null;
 
@@ -75,7 +84,7 @@ export class PerformanceService {
 
     const returnsHistory = this.buildReturnsHistory(completed);
     const realizedByPeriod = this.buildRealizedByPeriod(completed);
-    const breakdownAssets = this.buildBreakdown(holdings, currentSakPrice, completed);
+    const breakdownAssets = this.buildBreakdown(holdings, currentSakPrice, completed, assetLabels);
 
     return {
       summary: {
@@ -195,6 +204,7 @@ export class PerformanceService {
     holdings: Awaited<ReturnType<IPerformanceRepository["findHoldingsByUser"]>>,
     currentSakPrice: Prisma.Decimal | null,
     payouts: Awaited<ReturnType<IPerformanceRepository["findPayoutsByUser"]>>,
+    assetLabels: Map<string, AssetLabel>,
   ): PerformanceAsset[] {
     const holdingToLand = new Map(holdings.map((h) => [h.id, h.landId]));
     const realizedByLand = new Map<string, Prisma.Decimal>();
@@ -216,6 +226,8 @@ export class PerformanceService {
         asset = {
           landId: h.landId,
           titleAr: h.landTitleAr ?? "أصل",
+          assetTypeLabel:
+            assetLabels.get(String(h.assetType ?? "")) ?? fallbackAssetLabel(h.assetType),
           projectTitleAr: h.projectTitleAr,
           sakOwned: new Prisma.Decimal(0).toString(),
           investedUsd: new Prisma.Decimal(0).toString(),

@@ -22,6 +22,7 @@ export class PerformanceRepository implements IPerformanceRepository {
           select: {
             id: true,
             titleAr: true,
+            assetType: true,
             project: { select: { titleAr: true } },
           },
         },
@@ -31,6 +32,7 @@ export class PerformanceRepository implements IPerformanceRepository {
       id: row.id,
       landId: row.landId,
       landTitleAr: row.land.titleAr,
+      assetType: row.land.assetType,
       projectTitleAr: row.land.project?.titleAr ?? null,
       sakOwned: row.sakOwned,
       purchasePricePerSakUsd: row.purchasePricePerSakUsd,

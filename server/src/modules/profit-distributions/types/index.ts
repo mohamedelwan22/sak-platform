@@ -16,6 +16,9 @@ export interface ProfitDistributionWithLand extends ProfitDistributionData {
     id: string;
     titleEn: string;
     titleAr: string;
+    assetType: string;
+    /** Additive bilingual display label; profit math is unchanged. */
+    assetTypeLabel: { en: string; ar: string };
     projectId: string | null;
   };
   distributor: {
@@ -129,6 +132,7 @@ export interface ProfitDistributionPreview {
   landId: string;
   landTitleEn: string;
   landTitleAr: string;
+  assetTypeLabel: { en: string; ar: string };
   totalSakInventory: number;
   totalSakOwned: number;
   totalProfitUsd: number;

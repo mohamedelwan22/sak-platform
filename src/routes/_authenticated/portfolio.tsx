@@ -23,7 +23,9 @@ import {
   unwrapPagination,
   type InvestmentRequestRow,
 } from "@/api/phase04.api";
-import { t } from "@/i18n";
+import { getLanguage, t } from "@/i18n";
+import { assetTypesQuery } from "@/lib/queries";
+import { categoryLabel } from "@/lib/asset-display";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
   component: PortfolioPage,
@@ -33,6 +35,8 @@ function PortfolioPage() {
   const charts = useChartColors();
   const { session } = useSession();
   const userId = session?.user.id;
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
+  const locale = getLanguage();
   const { data: gold } = useQuery(goldQuery);
   const { data: config } = useQuery(configQuery);
   const price = sakPrice(gold, config);
@@ -253,6 +257,8 @@ function PortfolioPage() {
                   country?: string;
                   city?: string;
                   cover_image_url?: string;
+                  assetType?: string;
+                  asset_type?: string;
                 } | null;
               }) => {
                 const sakOwned = Number(h.sak_owned) || 0;
@@ -275,10 +281,19 @@ function PortfolioPage() {
                         height={683}
                         className="h-full w-full object-cover"
                       />
-                      <div className="absolute top-3 start-3">
+                      <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2">
                         <StatusBadge
                           status={matured && h.status === "active" ? "matured" : h.status}
                         />
+                        {(h.land?.assetType || h.land?.asset_type) && (
+                          <span className="bg-background/80 rounded-md px-2 py-1 text-[11px] font-semibold text-foreground backdrop-blur">
+                            {categoryLabel(
+                              locale,
+                              h.land.assetType || h.land.asset_type,
+                              assetTypes,
+                            )}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="p-5">

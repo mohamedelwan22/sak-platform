@@ -106,6 +106,8 @@ export interface RealAsset {
   landTitleAr: string;
   landTitleEn: string;
   assetType: string;
+  /** Additive bilingual CMS/legacy display label; never used in calculations. */
+  assetTypeLabel: { en: string; ar: string };
   country: string;
   city: string;
   areaM2: number;

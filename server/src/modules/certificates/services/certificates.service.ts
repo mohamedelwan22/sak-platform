@@ -10,6 +10,10 @@ import type {
   CertificateWithHolding,
   PaginatedCertificates,
 } from "../types/index.js";
+import {
+  localizedAssetLabel,
+  resolveAssetLabel,
+} from "../../assets/services/asset-label.service.js";
 
 const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
 const CERTIFICATES_DIR = path.join(UPLOADS_DIR, "certificates");
@@ -35,6 +39,15 @@ function findChromePath(): string {
     if (p) return p;
   }
   throw new Error("Chrome not found. Set CHROME_PATH environment variable.");
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
 let browserInstance: Browser | null = null;
@@ -79,7 +92,13 @@ export class CertificateService {
       sakOwned: number;
       purchasePricePerSakUsd: number;
       purchaseDate: Date;
-      land: { titleEn: string; titleAr: string; country: string; city: string };
+      land: {
+        titleEn: string;
+        titleAr: string;
+        assetType?: string | null;
+        country: string;
+        city: string;
+      };
     },
   ): Promise<CertificateData> {
     const existing = await this.certificateRepository.findByUserIdAndHoldingId(userId, holdingId);
@@ -125,7 +144,13 @@ export class CertificateService {
       sakOwned: number;
       purchasePricePerSakUsd: number;
       purchaseDate: Date;
-      land: { titleEn: string; titleAr: string; country: string; city: string };
+      land: {
+        titleEn: string;
+        titleAr: string;
+        assetType?: string | null;
+        country: string;
+        city: string;
+      };
     },
   ): Promise<Buffer> {
     const certNumber = `CERT-${Date.now().toString(36).toUpperCase()}`;
@@ -142,6 +167,9 @@ export class CertificateService {
 
     const landNameAr = holdingData?.land?.titleAr || "-";
     const landNameEn = holdingData?.land?.titleEn || "-";
+    const assetLabel = await resolveAssetLabel("en", holdingData?.land?.assetType);
+    const assetLabelEn = escapeHtml(localizedAssetLabel("en", assetLabel));
+    const assetLabelAr = escapeHtml(localizedAssetLabel("ar", assetLabel));
 
     const locationCity = holdingData?.land?.city?.trim() || "";
     const locationCountry = holdingData?.land?.country?.trim() || "";
@@ -493,6 +521,18 @@ export class CertificateService {
         </div>
       </div>
       
+      <!-- Field: Asset Category (display only) -->
+      <div class="field-row">
+        <div class="field-col-en">
+          <span class="field-label-en">Asset Category</span>
+          <div class="field-value-en">${assetLabelEn}</div>
+        </div>
+        <div class="field-col-ar">
+          <span class="field-label-ar">فئة الأصل</span>
+          <div class="field-value-ar">${assetLabelAr}</div>
+        </div>
+      </div>
+
       <!-- Field: Location -->
       <div class="field-row">
         <div class="field-col-en">

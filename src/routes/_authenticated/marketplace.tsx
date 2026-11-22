@@ -11,7 +11,9 @@ import { landImage } from "@/lib/images";
 import { profileApi } from "@/api/profile.api";
 import { investmentRequestsApi } from "@/api/phase04.api";
 import { marketplaceApi } from "@/api/marketplace.api";
-import { t } from "@/i18n";
+import { getLanguage, t } from "@/i18n";
+import { assetTypesQuery, type PublicAssetType } from "@/lib/queries";
+import { cardMetrics, categoryLabel, type DisplayAsset } from "@/lib/asset-display";
 
 export const Route = createFileRoute("/_authenticated/marketplace")({
   component: MarketplacePage,
@@ -35,6 +37,8 @@ function MarketplacePage() {
   const { data: wallet } = useWallet(userId);
   const [tab, setTab] = useState<Tab>("catalog");
   const [selectedLandId, setSelectedLandId] = useState<string | null>(null);
+  const [category, setCategory] = useState("");
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
 
   const kycApproved = profile?.kyc_status === "approved";
 
@@ -56,7 +60,8 @@ function MarketplacePage() {
     },
   });
 
-  const lands: LandCard[] = Array.isArray(catalog?.lands) ? catalog.lands : [];
+  const allLands: LandCard[] = Array.isArray(catalog?.lands) ? catalog.lands : [];
+  const lands = category ? allLands.filter((land) => land.asset_type === category) : allLands;
   const price = Number(catalog?.price ?? 0) || null;
   const goldPrice = Number(catalog?.gram_price_usd ?? 0) || null;
   const ouncePrice = Number(catalog?.gold_price_per_ounce_usd ?? 0) || null;
@@ -153,7 +158,34 @@ function MarketplacePage() {
 
       <div className="mt-6">
         {tab === "catalog" && (
-          <CatalogView lands={lands} price={price} loading={catalogLoading} onBuy={gotoBuy} />
+          <>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <label className="text-xs font-bold text-muted-foreground" htmlFor="asset-category">
+                {t("customAssets.filterByCategory")}
+              </label>
+              <select
+                id="asset-category"
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                className="rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-gold"
+              >
+                <option value="">{t("customAssets.allCategories")}</option>
+                {assetTypes.map((type) => (
+                  <option key={type.slug} value={type.slug}>
+                    {categoryLabel(getLanguage(), type.slug, assetTypes)}
+                  </option>
+                ))}
+              </select>
+              <span className="num text-xs text-muted-foreground">{lands.length}</span>
+            </div>
+            <CatalogView
+              lands={lands}
+              assetTypes={assetTypes}
+              price={price}
+              loading={catalogLoading}
+              onBuy={gotoBuy}
+            />
+          </>
         )}
         {tab === "buy" && (
           <BuyPanel
@@ -217,15 +249,21 @@ interface LandCard {
   price_per_sak_usd: number | null;
   cover_image_url: string | null;
   status: string;
+  risk_level?: string | null;
+  unit_price_sak?: string | number | null;
+  min_investment_units?: string | number | null;
+  financial_config_state?: string | null;
 }
 
 function CatalogView({
   lands,
+  assetTypes,
   price,
   loading,
   onBuy,
 }: {
   lands: LandCard[];
+  assetTypes: PublicAssetType[];
   price: number | null;
   loading: boolean;
   onBuy: (landId: string) => void;
@@ -249,8 +287,8 @@ function CatalogView({
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {lands.map((land) => {
-        const available = Number(land.available_sak) || 0;
-        const purchasable = land.status === "active" || land.status === "partially_sold";
+        const metrics = cardMetrics(land);
+        const category = categoryLabel(getLanguage(), land.asset_type, assetTypes);
         return (
           <article key={land.id} className="card-luxe overflow-hidden">
             <div className="relative h-44">
@@ -260,8 +298,13 @@ function CatalogView({
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0" style={{ background: "var(--gradient-navy)" }} />
-              <div className="absolute top-3 start-3">
+              <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2">
                 <StatusBadge status={land.status} />
+                {category && (
+                  <span className="bg-background/80 rounded-md px-2 py-1 text-[11px] font-semibold text-foreground backdrop-blur">
+                    {category}
+                  </span>
+                )}
               </div>
               <div className="absolute start-3 bottom-3 end-3">
                 <h3 className="truncate font-bold text-foreground">
@@ -274,21 +317,47 @@ function CatalogView({
               </div>
             </div>
             <div className="space-y-3 p-5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{t("_authenticatedMarketplace.k1")}</span>
-                <span className="num font-semibold text-gold">
-                  {Number(land.expected_roi || 0)}%
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{t("_authenticatedMarketplace.k2")}</span>
-                <span className="num font-semibold text-foreground">
-                  {land.maturity_months} {t("_authenticatedMarketplace.k10005")}
-                </span>
-              </div>
+              {metrics.roi !== undefined && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{t("_authenticatedMarketplace.k1")}</span>
+                  <span className="num font-semibold text-gold">{metrics.roi}%</span>
+                </div>
+              )}
+              {Number(land.maturity_months) > 0 && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{t("_authenticatedMarketplace.k2")}</span>
+                  <span className="num font-semibold text-foreground">
+                    {Number(land.maturity_months)} {t("_authenticatedMarketplace.k10005")}
+                  </span>
+                </div>
+              )}
+              {metrics.unitPriceSak !== undefined && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{t("customAssets.unitPriceSak")}</span>
+                  <span className="num font-semibold text-foreground">
+                    {fmtNum(metrics.unitPriceSak)} SAK
+                  </span>
+                </div>
+              )}
+              {metrics.availableUnits !== undefined && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{t("customAssets.availableUnits")}</span>
+                  <span className="num font-semibold text-foreground">
+                    {fmtNum(metrics.availableUnits)}
+                  </span>
+                </div>
+              )}
+              {metrics.risk && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{t("customAssets.risk")}</span>
+                  <span className="font-semibold text-foreground">{metrics.risk}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{t("_authenticatedMarketplace.k3")}</span>
-                <span className="num font-semibold text-foreground">{fmtNum(available)} SAK</span>
+                <span className="num font-semibold text-foreground">
+                  {fmtNum(Number(land.available_sak) || 0)} SAK
+                </span>
               </div>
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <div>
@@ -301,10 +370,10 @@ function CatalogView({
                 </div>
                 <button
                   onClick={() => onBuy(land.id)}
-                  disabled={!purchasable}
+                  disabled={!metrics.canInvest}
                   className="bg-gold-gradient shadow-gold rounded-lg px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-40"
                 >
-                  {purchasable
+                  {metrics.canInvest
                     ? t("_authenticatedMarketplace.k43")
                     : t("_authenticatedMarketplace.k44")}
                 </button>
@@ -338,8 +407,21 @@ function BuyPanel({
     (l) => l.status === "active" || l.status === "partially_sold",
   );
   const land = purchasableLands.find((l) => l.id === selectedLandId) ?? null;
-  const maxQty = land ? Number(land.available_sak) || 0 : 0;
-  const cost = price != null && qty > 0 ? qty * price : null;
+  const unitConfigured =
+    land !== null &&
+    land.financial_config_state === "configured" &&
+    Number(land.unit_price_sak) > 0;
+  const unitPrice = unitConfigured ? Number(land?.unit_price_sak) : null;
+  const minUnits =
+    unitConfigured && Number(land?.min_investment_units) > 0
+      ? Number(land?.min_investment_units)
+      : 1;
+  const maxSak = land ? Number(land.available_sak) || 0 : 0;
+  const maxUnits = unitPrice != null ? Math.floor(maxSak / unitPrice) : 0;
+  const effectiveQty = unitConfigured ? Math.max(minUnits, qty) : qty;
+  const sakAmount = unitPrice != null ? effectiveQty * unitPrice : effectiveQty;
+  const maxQty = unitConfigured ? maxUnits : maxSak;
+  const cost = price != null && sakAmount > 0 ? sakAmount * price : null;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -347,7 +429,7 @@ function BuyPanel({
       if (cost == null || cost <= 0) throw new Error(t("_authenticatedMarketplace.k46"));
       const res = await investmentRequestsApi.create({
         landId: land.id,
-        amountUsd: cost,
+        ...(unitConfigured ? { units: effectiveQty } : { amountUsd: cost }),
         source: "marketplace",
       });
       return res.data.data as { id: string };
@@ -402,12 +484,12 @@ function BuyPanel({
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-foreground" htmlFor="buy-qty">
-              {t("_authenticatedMarketplace.k10005")}
+              {unitConfigured ? t("customAssets.quantityUnits") : t("customAssets.sakAmount")}
             </label>
             <input
               id="buy-qty"
               type="number"
-              min={1}
+              min={unitConfigured ? minUnits : 1}
               max={maxQty || undefined}
               value={qty}
               onChange={(e) => setQty(Math.max(0, Number(e.target.value)))}
@@ -415,11 +497,28 @@ function BuyPanel({
             />
             {land && maxQty > 0 && (
               <p className="num mt-1.5 text-xs text-muted-foreground">
-                {t("_authenticatedMarketplace.k10007")} {fmtNum(maxQty)} SAK
+                {t("_authenticatedMarketplace.k10007")} {fmtNum(maxQty)}{" "}
+                {unitConfigured ? t("customAssets.availableUnits") : "SAK"}
+              </p>
+            )}
+            {unitConfigured && (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {t("customAssets.unitPriceHint", { v: fmtNum(unitPrice ?? 0) })}{" "}
+                {t("customAssets.minUnitsHint", { v: fmtNum(minUnits) })}
               </p>
             )}
           </div>
           <div className="space-y-2 rounded-xl bg-secondary/50 p-4 text-sm">
+            {unitPrice != null && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">{t("customAssets.unitPriceSak")}</span>
+                <span className="num font-semibold text-foreground">{fmtNum(unitPrice)} SAK</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{t("customAssets.sakAmount")}</span>
+              <span className="num font-semibold text-foreground">{fmtNum(sakAmount)} SAK</span>
+            </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("_authenticatedMarketplace.k7")}</span>
               <span className="num font-semibold text-foreground">
@@ -439,7 +538,14 @@ function BuyPanel({
           </div>
           <button
             onClick={() => mutation.mutate()}
-            disabled={disabled || mutation.isPending || !land || qty <= 0 || qty > maxQty}
+            disabled={
+              disabled ||
+              mutation.isPending ||
+              !land ||
+              effectiveQty <= 0 ||
+              effectiveQty > maxQty ||
+              (unitConfigured && effectiveQty < minUnits)
+            }
             className="bg-gold-gradient shadow-gold w-full rounded-xl py-3 font-bold text-primary-foreground disabled:opacity-50"
           >
             {mutation.isPending

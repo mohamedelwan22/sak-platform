@@ -6,6 +6,12 @@ import { sendSuccess, sendNotFound } from "../../../common/responses/index.js";
 import { goldPriceService } from "../../../services/gold-price.service.js";
 import { validate } from "../../../middlewares/validate.middleware.js";
 import { broadcastService } from "../../broadcast/services/broadcast.service.js";
+import { assetTypeSlugSchema } from "../../cms/validators/index.js";
+import { assertAssetTypeAllowed } from "../../lands/services/asset-type-resolver.js";
+import { mapAssetLand } from "../../lands/mappers/asset-land.mapper.js";
+import { mapPublicLandDocuments } from "../mappers/public-land.mapper.js";
+import { publicAssetsService } from "../services/public-assets.service.js";
+import { NotFoundError } from "../../../lib/errors.js";
 
 const router = Router();
 
@@ -47,6 +53,7 @@ function mapLand(land: Record<string, unknown>, pricePerSakUsd: number | null) {
     price_per_sak_usd: pricePerSakUsd,
     cover_image_url: land.coverImageUrl,
     gallery: land.gallery ?? [],
+    documents: mapPublicLandDocuments(land),
     lat: land.lat,
     lng: land.lng,
     status: land.status,
@@ -58,6 +65,7 @@ function mapLand(land: Record<string, unknown>, pricePerSakUsd: number | null) {
     risk_level: land.riskLevel,
     created_at: land.createdAt,
     updated_at: land.updatedAt,
+    ...mapAssetLand(land),
   };
 }
 
@@ -82,7 +90,7 @@ function mapProject(project: Record<string, unknown>) {
 
 const publicProjectsQuerySchema = z.object({
   country: z.string().max(255).optional(),
-  type: z.enum(["land", "hotel", "mall", "warehouse", "resort", "agricultural"]).optional(),
+  type: assetTypeSlugSchema.optional(),
   risk: z.enum(["low", "medium", "high"]).optional(),
   sort: z
     .enum([
@@ -100,7 +108,7 @@ const publicProjectsQuerySchema = z.object({
 
 const publicLandsQuerySchema = z.object({
   country: z.string().max(255).optional(),
-  assetType: z.enum(["land", "agricultural", "hotel", "mall", "warehouse", "resort"]).optional(),
+  assetType: assetTypeSlugSchema.optional(),
   risk: z.enum(["low", "medium", "high"]).optional(),
   status: z.enum(["active", "partially_sold", "sold_out"]).optional(),
   sort: z
@@ -192,7 +200,10 @@ router.get("/projects", validate(publicProjectsQuerySchema, "query"), async (req
   const where: Record<string, unknown> = { status: "active" };
   if (country) where.country = String(country);
   if (risk) where.riskLevel = String(risk);
-  if (type) where.lands = { some: { assetType: String(type) } };
+  if (type) {
+    const resolved = await assertAssetTypeAllowed(String(type));
+    where.lands = { some: { assetType: resolved.slug } };
+  }
 
   // Sorting
   let orderBy: Record<string, string> = { sortOrder: "asc" };
@@ -235,7 +246,10 @@ router.get("/lands", validate(publicLandsQuerySchema, "query"), async (req, res)
     status: status ? String(status) : { in: ["active", "partially_sold", "sold_out"] },
   };
   if (country) where.country = String(country);
-  if (assetType) where.assetType = String(assetType);
+  if (assetType) {
+    const resolved = await assertAssetTypeAllowed(String(assetType));
+    where.assetType = resolved.slug;
+  }
   if (risk) where.riskLevel = String(risk);
 
   let orderBy: Record<string, string> = { createdAt: "desc" };
@@ -270,21 +284,35 @@ router.get("/lands", validate(publicLandsQuerySchema, "query"), async (req, res)
   );
 });
 
+router.get("/asset-types", async (_req, res) => {
+  const assetTypes = await publicAssetsService.getPublicAssetTypes();
+  sendSuccess(res, assetTypes, "Asset types retrieved");
+});
+
 router.get("/lands/:id", async (req, res) => {
-  const [land, quote] = await Promise.all([
-    prisma.land.findUnique({ where: { id: String(req.params.id) } }),
-    goldPriceService.getCurrentMarketQuote().catch(() => null),
-  ]);
-  if (!land) {
-    sendNotFound(res, "Land not found");
-    return;
+  try {
+    const [metadata, quote] = await Promise.all([
+      publicAssetsService.getPublicAssetDetail(String(req.params.id)),
+      goldPriceService.getCurrentMarketQuote().catch(() => null),
+    ]);
+    const pricePerSakUsd = quote ? quote.sakPriceUsd.toNumber() : null;
+    sendSuccess(
+      res,
+      {
+        ...mapLand(metadata.land, pricePerSakUsd),
+        asset_type: metadata.assetType,
+        public_fields: metadata.publicFields,
+        financial: metadata.financial,
+      },
+      "Land retrieved",
+    );
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      sendNotFound(res, "Land not found");
+      return;
+    }
+    throw error;
   }
-  const pricePerSakUsd = quote ? quote.sakPriceUsd.toNumber() : null;
-  sendSuccess(
-    res,
-    mapLand(land as unknown as Record<string, unknown>, pricePerSakUsd),
-    "Land retrieved",
-  );
 });
 
 export default router;

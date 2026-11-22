@@ -4,6 +4,10 @@ import {
   resolveCurrentSakPrice,
   resolveLatestGoldPrice,
 } from "../../../services/pricing.service.js";
+import {
+  fallbackAssetLabel,
+  resolveAssetLabels,
+} from "../../assets/services/asset-label.service.js";
 import type { IHoldingRepository } from "../interfaces/index.js";
 import type {
   HoldingData,
@@ -297,9 +301,13 @@ export class HoldingRepository implements IHoldingRepository {
       },
     });
 
-    const [sakPrice, latestGold] = await Promise.all([
+    const [sakPrice, latestGold, assetLabels] = await Promise.all([
       resolveCurrentSakPrice(prisma),
       resolveLatestGoldPrice(prisma),
+      resolveAssetLabels(
+        "en",
+        holdings.map((h) => h.land.assetType),
+      ),
     ]);
     const sakPriceUsd = sakPrice ? Number(sakPrice) : null;
     const valuationDate = latestGold ? latestGold.createdAt : null;
@@ -316,6 +324,7 @@ export class HoldingRepository implements IHoldingRepository {
           landTitleAr: land.titleAr,
           landTitleEn: land.titleEn,
           assetType: land.assetType,
+          assetTypeLabel: assetLabels.get(land.assetType) ?? fallbackAssetLabel(land.assetType),
           country: land.country,
           city: land.city,
           areaM2: Number(land.areaM2),

@@ -5,8 +5,10 @@ export const publicApi = {
   sakConfig: () => apiClient.get("/public/sak-config"),
   sakPrice: () => apiClient.get("/public/sak-price"),
   projects: () => apiClient.get("/public/projects"),
-  lands: () => apiClient.get("/public/lands"),
+  lands: (params?: { assetType?: string; country?: string; risk?: string; status?: string }) =>
+    apiClient.get("/public/lands", { params }),
   landById: (id: string) => apiClient.get(`/public/lands/${id}`),
+  assetTypes: () => apiClient.get("/public/asset-types"),
   goldHistory: (params?: { period?: string }) => apiClient.get("/gold/history", { params }),
   goldStatistics: () => apiClient.get("/gold/statistics"),
   homepage: () => apiClient.get("/cms/homepage"),

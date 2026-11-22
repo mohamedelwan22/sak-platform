@@ -83,11 +83,39 @@ export const adminDataApi = {
   profitPayouts: (params?: { distributionId?: string; page?: number; limit?: number }) =>
     apiClient.get("/profit-distributions/payouts", { params }),
 
-  assetTypesList: (params?: { page?: number; limit?: number }) =>
+  assetTypesList: (params?: { page?: number; limit?: number; includeFields?: boolean }) =>
     apiClient.get("/cms/asset-types", { params }),
   assetTypeGet: (idOrSlug: string) => apiClient.get(`/cms/asset-types/${idOrSlug}`),
 
   assetFieldValuesGet: (landId: string) => apiClient.get(`/cms/asset-field-values/${landId}`),
+  adminAssetFieldValuesGet: (landId: string) =>
+    apiClient.get(`/cms/admin/asset-field-values/${landId}`),
   assetFieldValuesSave: (landId: string, values: Record<string, unknown>) =>
     apiClient.put(`/cms/asset-field-values/${landId}`, { values }),
+
+  assetTypeCreate: (data: Record<string, unknown>) => apiClient.post("/cms/asset-types", data),
+  assetTypeUpdate: (id: string, data: Record<string, unknown>) =>
+    apiClient.patch(`/cms/asset-types/${id}`, data),
+  assetTypeSetActive: (id: string, isActive: boolean) =>
+    apiClient.post(`/cms/asset-types/${id}/activate`, { isActive }),
+  assetTypeArchive: (id: string) => apiClient.post(`/cms/asset-types/${id}/archive`),
+
+  assetFieldCreate: (typeId: string, data: Record<string, unknown>) =>
+    apiClient.post(`/cms/asset-types/${typeId}/fields`, data),
+  assetFieldUpdate: (fieldId: string, data: Record<string, unknown>) =>
+    apiClient.patch(`/cms/fields/${fieldId}`, data),
+  assetFieldArchive: (fieldId: string) => apiClient.post(`/cms/fields/${fieldId}/archive`),
+  assetFieldsReorder: (typeId: string, fields: Array<{ id: string; sortOrder: number }>) =>
+    apiClient.post(`/cms/asset-types/${typeId}/fields/reorder`, { fields }),
+
+  uploadLandGallery: (landId: string, files: File[]) => {
+    const formData = new FormData();
+    for (const file of files) formData.append("files", file);
+    return apiClient.post(`/media/lands/${landId}/gallery`, formData);
+  },
+  uploadLandDocuments: (landId: string, files: File[]) => {
+    const formData = new FormData();
+    for (const file of files) formData.append("files", file);
+    return apiClient.post(`/media/lands/${landId}/documents`, formData);
+  },
 };

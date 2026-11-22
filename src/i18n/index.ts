@@ -12,6 +12,8 @@
  *     common.*, navigation.*, auth.*, admin.*, tickets.*, broadcast.*, …
  */
 
+import { extractErrorMessage } from "@/lib/apiError";
+
 export type Language = "en" | "ar";
 
 export const DEFAULT_LANGUAGE: Language = "en";
@@ -113,6 +115,15 @@ const ERROR_KEY_BY_CODE: Record<string, string> = {
  * Humanize an API error: prefers the backend's stable `error.code` and
  * translates it; falls back to the raw message.
  */
+function hasValidationDetails(error: unknown): boolean {
+  const details = (error as { response?: { data?: { error?: { details?: unknown } } } })?.response
+    ?.data?.error?.details;
+  if (!details) return false;
+  if (Array.isArray(details)) return details.length > 0;
+  if (typeof details === "object") return Object.keys(details as Record<string, unknown>).length > 0;
+  return String(details).trim().length > 0;
+}
+
 export function translateApiError(error: unknown, fallbackKey = "errors.generic"): string {
   const err = error as {
     response?: { data?: { error?: { code?: string; message?: string }; message?: string } };
@@ -121,7 +132,12 @@ export function translateApiError(error: unknown, fallbackKey = "errors.generic"
   const code = err?.response?.data?.error?.code;
   if (code) {
     const mapped = ERROR_KEY_BY_CODE[code];
-    if (mapped) return t(mapped);
+    if (mapped) {
+      if (code === "VALIDATION_ERROR" && hasValidationDetails(error)) {
+        return extractErrorMessage(error, t(mapped));
+      }
+      return t(mapped);
+    }
     const snakeKey = `errors.${code.toLowerCase()}`;
     if (hasTranslation(snakeKey)) return t(snakeKey);
   }

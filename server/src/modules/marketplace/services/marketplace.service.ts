@@ -3,6 +3,10 @@ import { prisma } from "../../../lib/prisma.js";
 import { AppError, NotFoundError, ValidationError } from "../../../lib/errors.js";
 import { roundMoney, toDecimal } from "../../../lib/money.js";
 import { goldPriceService } from "../../../services/gold-price.service.js";
+import {
+  buildAssetPricingSnapshot,
+  validateUnits,
+} from "../../../services/asset-pricing.service.js";
 import { createNotificationIfPreferred } from "../../notifications/services/notification-preference.service.js";
 import { PaymentAccountingService } from "../../payments/services/payment-accounting.service.js";
 import { commissionsService } from "../../commissions/services/commissions.service.js";
@@ -48,6 +52,11 @@ export class MarketplaceService {
         price_per_sak_usd: pricePerSakUsd,
         cover_image_url: land.coverImageUrl,
         status: land.status,
+        risk_level: land.riskLevel,
+        unit_price_sak: land.unitPriceSak != null ? String(land.unitPriceSak) : null,
+        min_investment_units:
+          land.minInvestmentUnits != null ? String(land.minInvestmentUnits) : null,
+        financial_config_state: land.financialConfigState ?? "unconfigured",
       })),
       price: pricePerSakUsd,
       price_source: quote?.source ?? null,
@@ -130,7 +139,7 @@ export class MarketplaceService {
 
   async buySak(
     userId: string,
-    input: { landId: string; sakAmount: number },
+    input: { landId: string; sakAmount?: number; units?: number },
   ): Promise<{
     holding: unknown;
     transaction: unknown;
@@ -139,35 +148,69 @@ export class MarketplaceService {
     land: { availableSak: Prisma.Decimal };
     receipt: Record<string, unknown>;
   }> {
-    const { landId, sakAmount } = input;
+    const { landId, sakAmount, units } = input;
     if (!landId || typeof landId !== "string") {
       throw new ValidationError("Invalid land ID");
     }
-    if (typeof sakAmount !== "number" || !Number.isFinite(sakAmount)) {
-      throw new ValidationError("SAK amount must be a valid number");
-    }
-    if (sakAmount <= 0) {
-      throw new ValidationError("SAK amount must be greater than zero");
-    }
-    const qty = Math.floor(Number(sakAmount));
-    if (!qty || qty <= 0) {
-      throw new ValidationError("SAK amount must be a positive integer");
+
+    const hasUnits = units !== undefined && units !== null;
+    const hasSakAmount = sakAmount !== undefined && sakAmount !== null;
+    if (hasUnits === hasSakAmount) {
+      throw new ValidationError("Provide exactly one of units or sakAmount");
     }
 
     const land = await prisma.land.findUnique({ where: { id: landId } });
     if (!land) throw new NotFoundError("Land not found");
-    if (land.status !== "active" && land.status !== "partially_sold") {
-      throw new AppError("This land is not available for purchase", 400, true, "INVALID_STATUS");
-    }
-    if (new Prisma.Decimal(land.availableSak.toString()).lessThan(new Prisma.Decimal(qty))) {
-      throw new AppError("Insufficient SAK inventory", 400, true, "INSUFFICIENT_INVENTORY");
+
+    let qty: number;
+    let requiredSak: Prisma.Decimal;
+    let assetPricingSnapshot: Record<string, string> | undefined;
+
+    if (hasUnits) {
+      const unitsValue = Number(units);
+      if (!Number.isFinite(unitsValue)) {
+        throw new ValidationError("Units must be a valid number");
+      }
+      const validation = validateUnits(land as unknown as Record<string, unknown>, unitsValue);
+      requiredSak = validation.requiredSak;
+      if (!requiredSak.isInteger()) {
+        throw new ValidationError("Required SAK amount must be a whole number");
+      }
+      qty = requiredSak.toNumber();
+      assetPricingSnapshot = buildAssetPricingSnapshot(
+        land as unknown as Record<string, unknown>,
+        unitsValue,
+        requiredSak,
+      );
+    } else {
+      if (typeof sakAmount !== "number" || !Number.isFinite(sakAmount)) {
+        throw new ValidationError("SAK amount must be a valid number");
+      }
+      if (sakAmount <= 0) {
+        throw new ValidationError("SAK amount must be greater than zero");
+      }
+      qty = Math.floor(Number(sakAmount));
+      if (!qty || qty <= 0) {
+        throw new ValidationError("SAK amount must be a positive integer");
+      }
+      requiredSak = toDecimal(qty);
+      if (land.status !== "active" && land.status !== "partially_sold") {
+        throw new AppError("This land is not available for purchase", 400, true, "INVALID_STATUS");
+      }
+      if (toDecimal(land.availableSak.toString()).lessThan(requiredSak)) {
+        throw new AppError("Insufficient SAK inventory", 400, true, "INSUFFICIENT_INVENTORY");
+      }
     }
 
     // Transaction-time market quote — the price snapshot is stored on the
     // transaction/order and is NEVER recalculated with later gold prices.
     const marketQuote = await goldPriceService.getCurrentMarketQuote();
     const pricePerSak = marketQuote.sakPriceUsd;
-    const priceSnapshot = goldPriceService.buildPriceSnapshot(marketQuote, qty);
+    const priceSnapshot = goldPriceService.buildPriceSnapshot(
+      marketQuote,
+      qty,
+      assetPricingSnapshot,
+    );
 
     const result = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "wallets" WHERE user_id = ${userId} FOR UPDATE`;
@@ -180,10 +223,40 @@ export class MarketplaceService {
         throw new AppError("Insufficient available balance", 400, true, "INSUFFICIENT_BALANCE");
       }
 
-      const updatedLand = await tx.land.update({
-        where: { id: landId },
-        data: { availableSak: { decrement: qty } },
+      // Re-lock and revalidate inside the transaction. The conditional update
+      // below is the final guard against overselling under concurrency.
+      await tx.$queryRaw`SELECT id FROM "lands" WHERE id = ${landId} FOR UPDATE`;
+      const lockedLand = await tx.land.findUnique({ where: { id: landId } });
+      if (!lockedLand) throw new NotFoundError("Land not found");
+
+      if (hasUnits) {
+        const revalidated = validateUnits(
+          lockedLand as unknown as Record<string, unknown>,
+          Number(units),
+        );
+        if (!revalidated.requiredSak.equals(requiredSak)) {
+          throw new AppError("Asset pricing changed during purchase", 409, true, "PRICING_CHANGED");
+        }
+      } else {
+        if (lockedLand.status !== "active" && lockedLand.status !== "partially_sold") {
+          throw new AppError(
+            "This land is not available for purchase",
+            400,
+            true,
+            "INVALID_STATUS",
+          );
+        }
+      }
+
+      const inventoryUpdate = await tx.land.updateMany({
+        where: { id: landId, availableSak: { gte: requiredSak } },
+        data: { availableSak: { decrement: requiredSak } },
       });
+      if (inventoryUpdate.count === 0) {
+        throw new AppError("Insufficient asset inventory", 409, true, "INSUFFICIENT_INVENTORY");
+      }
+
+      const availableAfter = toDecimal(lockedLand.availableSak.toString()).minus(requiredSak);
 
       const existingHolding = await tx.holding.findFirst({ where: { userId, landId } });
 
@@ -275,7 +348,7 @@ export class MarketplaceService {
 
       await tx.wallet.update({
         where: { userId },
-        data: { balance: { decrement: qty } },
+        data: { balance: { decrement: requiredSak } },
       });
 
       await createNotificationIfPreferred(tx, {
@@ -285,10 +358,9 @@ export class MarketplaceService {
         type: "investment",
       });
 
-      const availableAfter = new Prisma.Decimal(updatedLand.availableSak.toString());
       if (availableAfter.equals(0)) {
         await tx.land.update({ where: { id: landId }, data: { status: "sold_out" } });
-      } else if (land.status === "active") {
+      } else if (lockedLand.status === "active") {
         await tx.land.update({ where: { id: landId }, data: { status: "partially_sold" } });
       }
 
@@ -298,7 +370,7 @@ export class MarketplaceService {
         transaction,
         order,
         wallet: { balance: wallet.balance },
-        land: { availableSak: updatedLand.availableSak },
+        land: { availableSak: availableAfter },
         receipt: {
           landId,
           landTitle: land.titleAr,
@@ -311,7 +383,7 @@ export class MarketplaceService {
           priceTimestamp: (marketQuote.sourceUpdatedAt ?? marketQuote.fetchedAt).toISOString(),
           totalCostSak: subtotalUsd.toNumber(),
           walletBalanceAfter: wallet.balance.toNumber(),
-          remainingInventory: updatedLand.availableSak.toNumber(),
+          remainingInventory: availableAfter.toNumber(),
           maturityDate: holding.maturityDate.toISOString(),
           transactionId,
           holdingId: holding.id,

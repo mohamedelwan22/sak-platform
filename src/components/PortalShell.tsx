@@ -146,6 +146,11 @@ const adminNav = [
   { to: "/admin/withdrawals", label: t("navigation.adminWithdrawals"), icon: ArrowUpFromLine },
   { to: "/admin/projects", label: t("navigation.adminProjects"), icon: Landmark },
   { to: "/admin/lands", label: t("navigation.adminAssets"), icon: Landmark },
+  {
+    to: "/admin/investment-config",
+    label: t("navigation.assetInvestmentConfig"),
+    icon: Coins,
+  },
   { to: "/admin/countries", label: t("navigation.adminCountries"), icon: Globe },
   { to: "/admin/cities", label: t("navigation.adminCities"), icon: MapPin },
   { to: "/admin/investors", label: t("navigation.adminInvestors"), icon: Users },

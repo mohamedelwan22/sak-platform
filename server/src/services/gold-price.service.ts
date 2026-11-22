@@ -305,6 +305,7 @@ export class GoldPriceService {
   buildPriceSnapshot(
     context: GoldQuoteContext,
     quantity: Prisma.Decimal | string | number,
+    assetPricing?: Record<string, string | boolean>,
   ): PriceSnapshot {
     return {
       goldPricePerOunce: context.pricePerOunce.toString(),
@@ -317,6 +318,7 @@ export class GoldPriceService {
       fetchedAt: context.fetchedAt.toISOString(),
       source: context.source,
       isStale: context.isStale,
+      ...(assetPricing ?? {}),
     };
   }
 

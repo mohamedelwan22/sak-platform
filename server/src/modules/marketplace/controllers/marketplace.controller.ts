@@ -47,6 +47,7 @@ export class MarketplaceController {
       const result = await marketplaceService.buySak(userId as string, {
         landId: req.body?.landId,
         sakAmount: req.body?.sakAmount,
+        units: req.body?.units,
       });
       const receipt = result.receipt as Record<string, unknown>;
       auditService

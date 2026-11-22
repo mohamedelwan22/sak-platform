@@ -76,6 +76,7 @@ export class CertificateController {
             select: {
               titleEn: true,
               titleAr: true,
+              assetType: true,
               country: true,
               city: true,
             },

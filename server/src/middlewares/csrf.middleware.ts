@@ -52,7 +52,12 @@ export function validateCsrfToken(req: Request, _res: Response, next: NextFuncti
     return;
   }
 
-  if (!crypto.timingSafeEqual(Buffer.from(cookieToken), Buffer.from(headerToken))) {
+  const cookieBuffer = Buffer.from(cookieToken);
+  const headerBuffer = Buffer.from(headerToken);
+  if (
+    cookieBuffer.length !== headerBuffer.length ||
+    !crypto.timingSafeEqual(cookieBuffer, headerBuffer)
+  ) {
     next(new ForbiddenError("CSRF token invalid"));
     return;
   }

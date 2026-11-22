@@ -1,9 +1,39 @@
-﻿import { prisma } from "../../../lib/prisma.js";
+﻿import type { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "../../../lib/prisma.js";
 import { NotFoundError, ValidationError } from "../../../lib/errors.js";
+import {
+  createAssetTypeSchema,
+  createFieldDefinitionSchema,
+  reorderFieldsSchema,
+  setFieldValuesSchema,
+  updateAssetTypeSchema,
+  updateFieldDefinitionSchema,
+} from "../validators/index.js";
+
+// Prisma maps AssetType.id to a Postgres uuid column. Passing a slug to the
+// unique id lookup makes Postgres reject the query before the slug lookup runs.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Convert validated Zod shapes into plain Prisma-compatible JSON values. */
+function toJsonInput(value: unknown): Prisma.InputJsonValue | undefined {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
+}
 
 export class CMSService {
+  private parse<T extends z.ZodTypeAny>(schema: T, data: unknown): z.infer<T> {
+    const result = schema.safeParse(data);
+    if (!result.success) {
+      const message = result.error.issues.map((issue) => issue.message).join("; ");
+      throw new ValidationError(message || "Invalid input");
+    }
+    return result.data;
+  }
+
   /**
-   * Create asset type
+   * Create asset type. Slug format, reserved namespaces and duplicates are
+   * enforced here so every caller (CMS and phase-04 admin route) is protected.
    */
   async createAssetType(
     userId: string,
@@ -16,35 +46,81 @@ export class CMSService {
       sortOrder?: number;
     },
   ): Promise<any> {
-    // Check slug is unique
-    const existing = await prisma.assetType.findUnique({
-      where: { slug: data.slug },
-    });
+    const input = this.parse(createAssetTypeSchema, data);
 
+    const existing = await prisma.assetType.findUnique({ where: { slug: input.slug } });
     if (existing) {
       throw new ValidationError("Asset type with this slug already exists");
     }
 
     const assetType = await prisma.assetType.create({
       data: {
-        slug: data.slug,
-        nameEn: data.nameEn,
-        nameAr: data.nameAr,
-        descriptionEn: data.descriptionEn,
-        descriptionAr: data.descriptionAr,
-        sortOrder: data.sortOrder ?? 0,
+        slug: input.slug,
+        nameEn: input.nameEn,
+        nameAr: input.nameAr,
+        descriptionEn: input.descriptionEn,
+        descriptionAr: input.descriptionAr,
+        sortOrder: input.sortOrder ?? 0,
         createdBy: userId,
         isSystem: false,
         isActive: true,
+        isArchived: false,
       },
     });
 
     return this.formatAssetType(assetType);
   }
 
-  /**
-   * Add field to asset type
-   */
+  /** Update an asset type. Slug and system flags are immutable. */
+  async updateAssetType(_userId: string, id: string, data: Record<string, unknown>): Promise<any> {
+    if ("slug" in data) {
+      throw new ValidationError("Asset type slug cannot be changed");
+    }
+    const input = this.parse(updateAssetTypeSchema, data);
+    const existing = await prisma.assetType.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundError("Asset type not found");
+
+    if (existing.isSystem) {
+      const allowed = new Set(["isActive"]);
+      if (Object.keys(input).some((key) => !allowed.has(key))) {
+        throw new ValidationError("Cannot modify system asset types");
+      }
+    }
+
+    const updateData: Record<string, unknown> = {};
+    for (const key of [
+      "nameEn",
+      "nameAr",
+      "descriptionEn",
+      "descriptionAr",
+      "sortOrder",
+      "isActive",
+      "isArchived",
+    ] as const) {
+      if (key in input) updateData[key] = (input as any)[key];
+    }
+
+    const updated = await prisma.assetType.update({ where: { id }, data: updateData as any });
+    return this.formatAssetType(updated);
+  }
+
+  async setAssetTypeActive(userId: string, id: string, isActive: boolean): Promise<any> {
+    return this.updateAssetType(userId, id, { isActive });
+  }
+
+  async archiveAssetType(_userId: string, id: string): Promise<any> {
+    const existing = await prisma.assetType.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundError("Asset type not found");
+    if (existing.isSystem) throw new ValidationError("Cannot archive system asset types");
+
+    const updated = await prisma.assetType.update({
+      where: { id },
+      data: { isArchived: true, isActive: false },
+    });
+    return this.formatAssetType(updated);
+  }
+
+  /** Add a field to a custom asset type. */
   async addAssetField(
     assetTypeId: string,
     data: {
@@ -57,81 +133,198 @@ export class CMSService {
       isFilterable?: boolean;
       isPublic?: boolean;
       options?: any[];
+      validationRules?: any;
+      placeholderEn?: string;
+      placeholderAr?: string;
+      descriptionEn?: string;
+      descriptionAr?: string;
       sortOrder?: number;
     },
   ): Promise<any> {
-    const assetType = await prisma.assetType.findUnique({
-      where: { id: assetTypeId },
-    });
+    const input = this.parse(createFieldDefinitionSchema, data);
 
-    if (!assetType) {
-      throw new NotFoundError("Asset type not found");
-    }
-
-    if (assetType.isSystem) {
-      throw new ValidationError("Cannot modify system asset types");
-    }
+    const assetType = await prisma.assetType.findUnique({ where: { id: assetTypeId } });
+    if (!assetType) throw new NotFoundError("Asset type not found");
+    if (assetType.isSystem) throw new ValidationError("Cannot modify system asset types");
 
     const field = await prisma.assetFieldDefinition.create({
       data: {
         assetTypeId,
-        fieldKey: data.fieldKey,
-        labelEn: data.labelEn,
-        labelAr: data.labelAr,
-        fieldType: data.fieldType,
-        isRequired: data.isRequired ?? false,
-        isSearchable: data.isSearchable ?? false,
-        isFilterable: data.isFilterable ?? false,
-        isPublic: data.isPublic ?? true,
-        options: data.options,
-        sortOrder: data.sortOrder ?? 0,
+        fieldKey: input.fieldKey,
+        labelEn: input.labelEn,
+        labelAr: input.labelAr,
+        fieldType: input.fieldType,
+        isRequired: input.isRequired ?? false,
+        isSearchable: input.isSearchable ?? false,
+        isFilterable: input.isFilterable ?? false,
+        isPublic: input.isPublic ?? true,
+        options: toJsonInput(input.options),
+        validationRules: toJsonInput(input.validationRules),
+        placeholderEn: input.placeholderEn,
+        placeholderAr: input.placeholderAr,
+        descriptionEn: input.descriptionEn,
+        descriptionAr: input.descriptionAr,
+        sortOrder: input.sortOrder ?? 0,
+        isArchived: false,
       },
     });
 
     return this.formatAssetField(field);
   }
 
-  /**
-   * Get asset type with fields. Accepts either an ID (UUID) or a slug string.
-   */
-  async getAssetType(assetTypeIdOrSlug: string): Promise<any> {
-    let assetType = await prisma.assetType.findUnique({
-      where: { id: assetTypeIdOrSlug },
-      include: {
-        fieldDefs: { orderBy: { sortOrder: "asc" } },
-      },
+  async updateFieldDefinition(
+    _userId: string,
+    fieldId: string,
+    data: Record<string, unknown>,
+  ): Promise<any> {
+    if ("fieldKey" in data || "fieldType" in data) {
+      throw new ValidationError("Field key and field type cannot be changed");
+    }
+    const input = this.parse(updateFieldDefinitionSchema, data);
+
+    const existing = await prisma.assetFieldDefinition.findUnique({ where: { id: fieldId } });
+    if (!existing) throw new NotFoundError("Field definition not found");
+
+    const assetType = await prisma.assetType.findUnique({
+      where: { id: (existing as any).assetTypeId },
+    });
+    if (!assetType) throw new NotFoundError("Asset type not found");
+    if ((assetType as any).isSystem) {
+      throw new ValidationError("Cannot modify fields on system asset types");
+    }
+
+    const updateData: Record<string, unknown> = {};
+    for (const key of [
+      "labelEn",
+      "labelAr",
+      "placeholderEn",
+      "placeholderAr",
+      "descriptionEn",
+      "descriptionAr",
+      "isRequired",
+      "isSearchable",
+      "isFilterable",
+      "isPublic",
+      "options",
+      "validationRules",
+      "sortOrder",
+      "isArchived",
+    ] as const) {
+      if (key in input) {
+        updateData[key] =
+          key === "options" || key === "validationRules"
+            ? toJsonInput((input as any)[key])
+            : (input as any)[key];
+      }
+    }
+
+    const updated = await prisma.assetFieldDefinition.update({
+      where: { id: fieldId },
+      data: updateData as any,
+    });
+    return this.formatAssetField(updated);
+  }
+
+  async archiveFieldDefinition(_userId: string, fieldId: string): Promise<any> {
+    const existing = await prisma.assetFieldDefinition.findUnique({ where: { id: fieldId } });
+    if (!existing) throw new NotFoundError("Field definition not found");
+
+    const assetType = await prisma.assetType.findUnique({
+      where: { id: (existing as any).assetTypeId },
+    });
+    if (assetType && (assetType as any).isSystem) {
+      throw new ValidationError("Cannot archive fields on system asset types");
+    }
+
+    const updated = await prisma.assetFieldDefinition.update({
+      where: { id: fieldId },
+      data: { isArchived: true },
+    });
+    return this.formatAssetField(updated);
+  }
+
+  async reorderFields(
+    _userId: string,
+    assetTypeId: string,
+    ordered: Array<{ id: string; sortOrder: number }>,
+  ): Promise<Array<{ id: string; sortOrder: number }>> {
+    const input = this.parse(reorderFieldsSchema, ordered);
+    const existing = await prisma.assetFieldDefinition.findMany({
+      where: { assetTypeId },
+      select: { id: true },
+    });
+    const existingIds = new Set(existing.map((field) => field.id));
+    if (input.some((item) => !existingIds.has(item.id))) {
+      throw new ValidationError("Reorder contains a field outside this asset type");
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const item of input) {
+        await tx.assetFieldDefinition.update({
+          where: { id: item.id },
+          data: { sortOrder: item.sortOrder },
+        });
+      }
     });
 
-    if (!assetType) {
-      assetType = await prisma.assetType.findUnique({
-        where: { slug: assetTypeIdOrSlug },
-        include: {
-          fieldDefs: { orderBy: { sortOrder: "asc" } },
-        },
-      });
-    }
-
-    if (!assetType) {
-      throw new NotFoundError("Asset type not found");
-    }
-
-    return {
-      ...this.formatAssetType(assetType),
-      fields: assetType.fieldDefs.map((f) => this.formatAssetField(f)),
-    };
+    return input.map((item) => ({ id: item.id, sortOrder: item.sortOrder }));
   }
 
   /**
-   * Get all asset types
+   * Get asset type with fields. Accepts either an ID (UUID) or a slug string.
    */
+  async getAssetType(
+    assetTypeIdOrSlug: string,
+    opts: { publicOnly?: boolean; includeArchived?: boolean } = {},
+  ): Promise<any> {
+    const fieldWhere: Record<string, boolean> = {};
+    if (opts.publicOnly) fieldWhere.isPublic = true;
+    if (!opts.includeArchived) fieldWhere.isArchived = false;
+    const include = {
+      fieldDefs: {
+        where: Object.keys(fieldWhere).length > 0 ? fieldWhere : undefined,
+        orderBy: { sortOrder: "asc" as const },
+      },
+      _count: { select: { lands: true } },
+    };
+
+    let assetType: any = null;
+    if (UUID_PATTERN.test(assetTypeIdOrSlug)) {
+      assetType = await prisma.assetType.findUnique({
+        where: { id: assetTypeIdOrSlug },
+        include,
+      });
+    }
+    if (!assetType) {
+      assetType = await prisma.assetType.findUnique({
+        where: { slug: assetTypeIdOrSlug },
+        include,
+      });
+    }
+    if (!assetType) throw new NotFoundError("Asset type not found");
+    if (opts.publicOnly && ((assetType as any).isArchived || !(assetType as any).isActive)) {
+      throw new NotFoundError("Asset type not found");
+    }
+
+    const fieldDefs = ((assetType as any).fieldDefs ?? []).filter(
+      (field: any) => !opts.publicOnly || field.isPublic,
+    );
+
+    return {
+      ...this.formatAssetType(assetType),
+      fields: fieldDefs.map((field: any) => this.formatAssetField(field)),
+    };
+  }
+
   async getAssetTypes(
-    filters: { isActive?: boolean; page?: number; limit?: number } = {},
+    filters: { isActive?: boolean; page?: number; limit?: number; includeArchived?: boolean } = {},
   ): Promise<any> {
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(100, Math.max(1, filters.limit ?? 20));
 
     const where: any = {};
     if (filters.isActive !== undefined) where.isActive = filters.isActive;
+    if (!filters.includeArchived) where.isArchived = false;
 
     const [total, assetTypes] = await Promise.all([
       prisma.assetType.count({ where }),
@@ -140,7 +333,13 @@ export class CMSService {
         orderBy: { sortOrder: "asc" },
         skip: (page - 1) * limit,
         take: limit,
-        include: { fieldDefs: { orderBy: { sortOrder: "asc" } } },
+        include: {
+          fieldDefs: {
+            where: filters.includeArchived ? undefined : { isArchived: false },
+            orderBy: { sortOrder: "asc" },
+          },
+          _count: { select: { lands: true } },
+        },
       }),
     ]);
 
@@ -148,41 +347,27 @@ export class CMSService {
       data: assetTypes.map((at) => ({
         ...this.formatAssetType(at),
         fieldCount: at.fieldDefs.length,
+        fields: at.fieldDefs.map((field: unknown) => this.formatAssetField(field)),
       })),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  /**
-   * Update homepage config
-   */
   async updateHomepageConfig(userId: string, data: any): Promise<any> {
     let config = await prisma.homepageConfig.findFirst();
 
     if (!config) {
-      config = await prisma.homepageConfig.create({
-        data: {
-          ...data,
-          updatedBy: userId,
-        },
-      });
+      config = await prisma.homepageConfig.create({ data: { ...data, updatedBy: userId } });
     } else {
       config = await prisma.homepageConfig.update({
         where: { id: config.id },
-        data: {
-          ...data,
-          updatedBy: userId,
-          updatedAt: new Date(),
-        },
+        data: { ...data, updatedBy: userId, updatedAt: new Date() },
       });
     }
 
     return config;
   }
 
-  /**
-   * Get homepage config
-   */
   async getHomepageConfig(): Promise<any> {
     let config = await prisma.homepageConfig.findFirst();
 
@@ -206,55 +391,54 @@ export class CMSService {
 
   /**
    * Persist validated dynamic field values for a land/asset.
-   * Values are validated against the field definitions of the asset type.
+   * Archived definitions are ignored for new writes but their values are kept.
    */
   async setAssetFieldValues(
     landId: string,
     values: Record<string, unknown>,
   ): Promise<{ landId: string; values: any[] }> {
+    const input = this.parse(setFieldValuesSchema, values);
+
     const land = await prisma.land.findUnique({
       where: { id: landId },
       select: { id: true, assetType: true },
     });
-    if (!land) {
-      throw new NotFoundError("Asset not found");
-    }
+    if (!land) throw new NotFoundError("Asset not found");
 
     const type = await prisma.assetType.findUnique({
-      where: { slug: land.assetType },
+      where: { slug: (land as any).assetType },
       include: { fieldDefs: true },
     });
-    if (!type || type.fieldDefs.length === 0) {
+    if (!type) throw new ValidationError("No field definitions exist for this asset type");
+
+    const allDefs = (type as any).fieldDefs as any[];
+    const activeDefs = allDefs.filter((def) => !def.isArchived);
+    if (activeDefs.length === 0) {
       throw new ValidationError("No field definitions exist for this asset type");
     }
 
-    const defByKey = new Map(type.fieldDefs.map((f) => [f.fieldKey, f]));
-    const providedKeys = Object.keys(values);
+    const defByKey = new Map(activeDefs.map((def) => [def.fieldKey, def]));
+    const archivedKeys = new Set(
+      allDefs.filter((def) => def.isArchived).map((def) => def.fieldKey),
+    );
+    const providedKeys = Object.keys(input);
 
-    // Reject unknown fields and validate required fields present.
     for (const key of providedKeys) {
-      if (!defByKey.has(key)) {
-        throw new ValidationError(`Unknown field: ${key}`);
-      }
+      if (archivedKeys.has(key)) continue;
+      if (!defByKey.has(key)) throw new ValidationError(`Unknown field: ${key}`);
     }
-    for (const def of type.fieldDefs) {
-      if (def.isRequired && !(def.fieldKey in values)) {
+    for (const def of activeDefs) {
+      if (def.isRequired && !(def.fieldKey in input)) {
         throw new ValidationError(`Required field missing: ${def.fieldKey}`);
       }
-      if (
-        !(def.fieldKey in values) ||
-        values[def.fieldKey] === null ||
-        values[def.fieldKey] === undefined
-      ) {
-        continue;
-      }
-      this.validateFieldValue(def, values[def.fieldKey]);
+      const raw = input[def.fieldKey];
+      if (raw === null || raw === undefined) continue;
+      this.validateFieldValue(def, raw);
     }
 
-    // Persist values (upsert per land+fieldDef).
-    const saved = [];
-    for (const def of type.fieldDefs) {
-      const raw = values[def.fieldKey];
+    const saved: any[] = [];
+    for (const def of activeDefs) {
+      const raw = input[def.fieldKey];
       if (raw === undefined || raw === null) continue;
 
       const data: any = {};
@@ -290,46 +474,67 @@ export class CMSService {
 
   /**
    * Read dynamic field values for a land/asset, joined with field metadata.
+   * publicOnly is enforced on both the definition query and the return map.
    */
-  async getAssetFieldValues(landId: string, opts: { publicOnly?: boolean } = {}): Promise<any[]> {
+  async getAssetFieldValues(
+    landId: string,
+    opts: { publicOnly?: boolean; includeArchived?: boolean } = {},
+  ): Promise<any[]> {
     const land = await prisma.land.findUnique({
       where: { id: landId },
       select: { assetType: true },
     });
     if (!land) throw new NotFoundError("Asset not found");
 
+    const fieldWhere: Record<string, boolean> = {};
+    if (opts.publicOnly) fieldWhere.isPublic = true;
+    if (!opts.includeArchived) fieldWhere.isArchived = false;
+
     const type = await prisma.assetType.findUnique({
-      where: { slug: land.assetType },
+      where: { slug: (land as any).assetType },
       include: {
         fieldDefs: {
-          where: opts.publicOnly ? { isPublic: true } : undefined,
+          where: Object.keys(fieldWhere).length > 0 ? fieldWhere : undefined,
           orderBy: { sortOrder: "asc" },
         },
       },
     });
     if (!type) return [];
 
-    const fieldDefIds = type.fieldDefs.map((f) => f.id);
-    const valueRows = await prisma.assetFieldValue.findMany({
-      where: { fieldDefId: { in: fieldDefIds } },
-    });
-    const valueByDef = new Map(valueRows.map((v) => [v.fieldDefId, v]));
+    const fieldDefs = ((type as any).fieldDefs as any[]).filter(
+      (def) => !opts.publicOnly || def.isPublic,
+    );
+    const fieldDefIds = fieldDefs.map((def) => def.id);
 
-    return type.fieldDefs.map((def) => {
-      const row = valueByDef.get(def.id);
+    const valueRows = await prisma.assetFieldValue.findMany({
+      where: { landId, fieldDefId: { in: fieldDefIds } },
+    });
+    const valueByDef = new Map(valueRows.map((value) => [(value as any).fieldDefId, value]));
+
+    return fieldDefs.map((def) => {
+      const row = valueByDef.get(def.id) as any;
       let value: unknown = null;
       if (row) {
         if (row.valueText !== null) value = row.valueText;
-        else if (row.valueNumber !== null)
-          value = row.valueNumber.toNumber ? row.valueNumber.toNumber() : row.valueNumber;
-        else if (row.valueJson !== null) value = row.valueJson;
+        else if (row.valueNumber !== null) {
+          value =
+            typeof row.valueNumber?.toNumber === "function"
+              ? row.valueNumber.toNumber()
+              : row.valueNumber;
+        } else if (row.valueJson !== null) value = row.valueJson;
       }
       return {
         fieldKey: def.fieldKey,
         labelEn: def.labelEn,
         labelAr: def.labelAr,
+        placeholderEn: def.placeholderEn ?? null,
+        placeholderAr: def.placeholderAr ?? null,
+        descriptionEn: def.descriptionEn ?? null,
+        descriptionAr: def.descriptionAr ?? null,
         fieldType: def.fieldType,
         isRequired: def.isRequired,
+        isPublic: def.isPublic,
+        isArchived: def.isArchived ?? false,
         options: def.options,
         value,
       };
@@ -366,15 +571,15 @@ export class CMSService {
         break;
       }
       case "date": {
-        const d = new Date(String(raw));
-        if (Number.isNaN(d.getTime())) {
+        const date = new Date(String(raw));
+        if (Number.isNaN(date.getTime())) {
           throw new ValidationError(`Field ${def.fieldKey} must be a valid date`);
         }
         break;
       }
       case "select": {
         const options = (def.options as any[]) ?? [];
-        if (options.length > 0 && !options.some((o) => o.value === raw)) {
+        if (options.length > 0 && !options.some((option) => option.value === raw)) {
           throw new ValidationError(`Field ${def.fieldKey} has an invalid selection`);
         }
         break;
@@ -382,9 +587,27 @@ export class CMSService {
       case "multi_select": {
         if (
           !Array.isArray(raw) ||
-          raw.some((item) => !((def.options as any[]) ?? []).some((o) => o.value === item))
+          raw.some(
+            (item) => !((def.options as any[]) ?? []).some((option) => option.value === item),
+          )
         ) {
           throw new ValidationError(`Field ${def.fieldKey} has invalid selections`);
+        }
+        break;
+      }
+      case "url":
+      case "image":
+      case "document": {
+        if (typeof raw !== "string") {
+          throw new ValidationError(`Field ${def.fieldKey} must be a string URL`);
+        }
+        try {
+          const url = new URL(raw);
+          if (url.protocol !== "http:" && url.protocol !== "https:") {
+            throw new Error("Invalid protocol");
+          }
+        } catch {
+          throw new ValidationError(`Field ${def.fieldKey} must be a valid HTTP(S) URL`);
         }
         break;
       }
@@ -406,8 +629,10 @@ export class CMSService {
       descriptionAr: assetType.descriptionAr,
       isSystem: assetType.isSystem,
       isActive: assetType.isActive,
+      isArchived: assetType.isArchived ?? false,
       sortOrder: assetType.sortOrder,
       createdAt: assetType.createdAt,
+      assetCount: assetType._count?.lands ?? assetType.assetCount ?? 0,
     };
   }
 
@@ -417,12 +642,18 @@ export class CMSService {
       fieldKey: field.fieldKey,
       labelEn: field.labelEn,
       labelAr: field.labelAr,
+      placeholderEn: field.placeholderEn ?? null,
+      placeholderAr: field.placeholderAr ?? null,
+      descriptionEn: field.descriptionEn ?? null,
+      descriptionAr: field.descriptionAr ?? null,
       fieldType: field.fieldType,
       isRequired: field.isRequired,
       isSearchable: field.isSearchable,
       isFilterable: field.isFilterable,
       isPublic: field.isPublic,
+      isArchived: field.isArchived ?? false,
       options: field.options,
+      validationRules: field.validationRules,
       sortOrder: field.sortOrder,
     };
   }

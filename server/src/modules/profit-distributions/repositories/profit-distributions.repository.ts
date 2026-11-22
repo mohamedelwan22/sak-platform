@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../../lib/prisma.js";
 import type { IProfitDistributionRepository } from "../interfaces/index.js";
+import { resolveAssetLabel } from "../../assets/services/asset-label.service.js";
 import {
   PROFIT_DISTRIBUTION_SORTABLE_FIELDS,
   PROFIT_PAYOUT_SORTABLE_FIELDS,
@@ -33,6 +34,7 @@ const profitDistributionSelect = {
       id: true,
       titleEn: true,
       titleAr: true,
+      assetType: true,
       projectId: true,
     },
   },
@@ -134,7 +136,7 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
     ]);
 
     return {
-      data: data.map(this.mapProfitDistribution),
+      data: await Promise.all(data.map((row) => this.mapProfitDistribution(row))),
       total,
       page,
       limit,
@@ -150,7 +152,7 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
       select: profitDistributionWithPayoutsSelect,
     });
     if (!row) return null;
-    return this.mapProfitDistributionWithPayouts(row);
+    return await this.mapProfitDistributionWithPayouts(row);
   }
 
   async create(data: CreateProfitDistributionInput): Promise<ProfitDistributionData> {
@@ -252,6 +254,7 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
         id: true,
         titleEn: true,
         titleAr: true,
+        assetType: true,
         totalSakInventory: true,
       },
     });
@@ -302,6 +305,7 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
       landId: land.id,
       landTitleEn: land.titleEn,
       landTitleAr: land.titleAr,
+      assetTypeLabel: await resolveAssetLabel("en", land.assetType),
       totalSakInventory: Number(land.totalSakInventory),
       totalSakOwned,
       totalProfitUsd,
@@ -349,7 +353,10 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
     return { [field]: filters.sortOrder ?? "desc" };
   }
 
-  private mapProfitDistribution(row: ProfitDistributionRow): ProfitDistributionWithLand {
+  private async mapProfitDistribution(
+    row: ProfitDistributionRow,
+  ): Promise<ProfitDistributionWithLand> {
+    const assetTypeLabel = await resolveAssetLabel("en", row.land.assetType);
     return {
       id: row.id,
       landId: row.landId,
@@ -363,6 +370,8 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
         id: row.land.id,
         titleEn: row.land.titleEn,
         titleAr: row.land.titleAr,
+        assetType: row.land.assetType,
+        assetTypeLabel,
         projectId: row.land.projectId,
       },
       distributor: {
@@ -374,11 +383,11 @@ export class ProfitDistributionRepository implements IProfitDistributionReposito
     };
   }
 
-  private mapProfitDistributionWithPayouts(
+  private async mapProfitDistributionWithPayouts(
     row: ProfitDistributionWithPayoutsRow,
-  ): ProfitDistributionWithPayouts {
+  ): Promise<ProfitDistributionWithPayouts> {
     return {
-      ...this.mapProfitDistribution(row),
+      ...(await this.mapProfitDistribution(row)),
       payouts: row.payouts.map((p) => ({
         id: p.id,
         distributionId: p.distributionId,

@@ -103,6 +103,16 @@ export interface AdminLandItem {
   acquisition_date: string | null;
   public_details_url: string | null;
   google_maps_url: string | null;
+  asset_type_id?: string | null;
+  unit_count?: string | number;
+  unit_price_sak?: string | number;
+  min_investment_units?: string | number;
+  pricing_strategy?: string;
+  financial_config_state?: string;
+  investment_start_date?: string | null;
+  investment_closing_date?: string | null;
+  investment_status?: string;
+  available_units?: string | number;
   created_at: string;
   updated_at: string;
   _count?: { holdings: number };
@@ -132,34 +142,77 @@ export async function adminGetLand(id: string): Promise<AdminLandItem> {
   return res.data.data;
 }
 
+function asFiniteNumber(value: unknown, fallback: number): number {
+  if (value === null || value === undefined || value === "") return fallback;
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function asPositiveNumber(value: unknown, fallback: number): number {
+  const parsed = asFiniteNumber(value, fallback);
+  return parsed > 0 ? parsed : fallback;
+}
+
+function asOptionalDate(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null;
+}
+
 export async function adminSaveLand(data: Record<string, unknown>) {
+  const totalSakInventory = asFiniteNumber(data.total_sak_inventory ?? data.totalSakInventory, 0);
+  const availableSak = asFiniteNumber(data.available_sak ?? data.availableSak, totalSakInventory);
+  const unitPriceSak = asPositiveNumber(data.unit_price_sak ?? data.unitPriceSak, 1);
+  const unitCount = asPositiveNumber(
+    data.unit_count ?? data.unitCount,
+    unitPriceSak > 0 ? totalSakInventory / unitPriceSak || 1 : 1,
+  );
+  const minInvestmentUnits = Math.max(
+    1,
+    Math.floor(asPositiveNumber(data.minimum_units ?? data.minInvestmentUnits, 1)),
+  );
+
   const payload: Record<string, unknown> = {
-    titleAr: data.title_ar,
-    titleEn: data.title_en,
-    descriptionAr: data.description_ar || "",
-    descriptionEn: data.description_en || "",
-    assetType: data.asset_type,
-    country: data.country,
-    city: data.city || "",
-    areaM2: Number(data.area_m2),
-    totalSakInventory: Number(data.total_sak_inventory),
-    availableSak: Number(data.available_sak),
-    maturityMonths: Number(data.maturity_months),
-    expectedRoi: Number(data.expected_roi),
-    riskLevel: data.risk_level ?? "low",
+    titleAr: String(data.title_ar ?? ""),
+    titleEn: String(data.title_en ?? ""),
+    descriptionAr: String(data.description_ar ?? ""),
+    descriptionEn: String(data.description_en ?? ""),
+    assetType: String(data.asset_type ?? "land").trim().toLowerCase() || "land",
+    country: String(data.country ?? ""),
+    city: String(data.city ?? ""),
+    areaM2: asFiniteNumber(data.area_m2, 0),
+    totalSakInventory,
+    availableSak,
+    maturityMonths: Math.max(1, Math.floor(asFiniteNumber(data.maturity_months, 12))),
+    expectedRoi: asFiniteNumber(data.expected_roi, 0),
+    riskLevel: String(data.risk_level ?? "low"),
     coverImageUrl: data.cover_image_url || null,
-    gallery: data.gallery ?? [],
-    documents: data.documents ?? [],
-    lat: data.lat ?? null,
-    lng: data.lng ?? null,
-    status: data.status,
+    gallery: Array.isArray(data.gallery) ? data.gallery : [],
+    documents: Array.isArray(data.documents) ? data.documents : [],
+    lat: data.lat === null || data.lat === undefined || data.lat === "" ? null : asFiniteNumber(data.lat, 0),
+    lng: data.lng === null || data.lng === undefined || data.lng === "" ? null : asFiniteNumber(data.lng, 0),
+    status: String(data.status ?? "draft"),
     projectId: data.project_id || null,
     useType: data.use_type || null,
     cultivationStatus: data.cultivation_status || null,
-    acquisitionDate: data.acquisition_date || null,
+    acquisitionDate: asOptionalDate(data.acquisition_date),
     publicDetailsUrl: data.public_details_url || null,
     googleMapsUrl: data.google_maps_url || null,
+    unitCount,
+    unitPriceSak,
+    minInvestmentUnits,
+    pricingStrategy: String(data.pricing_strategy ?? "sak_per_unit"),
+    financialConfigState: String(data.financial_config_state ?? "configured"),
+    investmentStartDate: asOptionalDate(data.investment_start_date),
+    investmentClosingDate: asOptionalDate(data.investment_closing_date),
+    investmentStatus:
+      data.investment_status ?? (String(data.status ?? "draft") === "draft" ? "draft" : "active"),
   };
+
+  // Avoid sending invalid lat/lng when they were intentionally empty.
+  if (data.lat === null || data.lat === undefined || data.lat === "") payload.lat = null;
+  if (data.lng === null || data.lng === undefined || data.lng === "") payload.lng = null;
+
   if (data.id) {
     const res = await adminDataApi.landUpdate(data.id as string, payload);
     return res.data.data;
@@ -515,6 +568,12 @@ export interface AssetTypeFieldDef {
   isSearchable: boolean;
   isFilterable: boolean;
   isPublic: boolean;
+  isArchived?: boolean;
+  placeholderEn?: string | null;
+  placeholderAr?: string | null;
+  descriptionEn?: string | null;
+  descriptionAr?: string | null;
+  validationRules?: { min?: number; max?: number; pattern?: string } | null;
   options: Array<Record<string, unknown>> | null;
   sortOrder: number;
 }
@@ -528,7 +587,9 @@ export interface AssetTypeDetail {
   descriptionAr: string | null;
   isSystem: boolean;
   isActive: boolean;
+  isArchived?: boolean;
   sortOrder: number;
+  assetCount?: number;
   createdAt: string;
   fields: AssetTypeFieldDef[];
 }
@@ -543,8 +604,14 @@ export interface AssetFieldValue {
   value: unknown;
 }
 
-export async function adminListAssetTypes(): Promise<AssetTypeDetail[]> {
-  const res = await adminDataApi.assetTypesList();
+export async function adminListAssetTypes(params?: {
+  page?: number;
+  limit?: number;
+}): Promise<AssetTypeDetail[]> {
+  const res = await adminDataApi.assetTypesList({
+    limit: params?.limit ?? 100,
+    page: params?.page ?? 1,
+  });
   const raw = res.data.data as Record<string, unknown> | Record<string, unknown>[] | null;
   const list = Array.isArray(raw) ? raw : ((raw?.data as Record<string, unknown>[]) ?? []);
   return list.map((t: Record<string, unknown>) => ({
@@ -556,7 +623,9 @@ export async function adminListAssetTypes(): Promise<AssetTypeDetail[]> {
     descriptionAr: (t.descriptionAr as string | null) ?? null,
     isSystem: Boolean(t.isSystem),
     isActive: Boolean(t.isActive),
+    isArchived: Boolean(t.isArchived),
     sortOrder: Number(t.sortOrder ?? 0),
+    assetCount: Number(t.assetCount ?? 0),
     createdAt: t.createdAt as string,
     fields: ((t.fields as Record<string, unknown>[] | undefined) ?? []).map((f) => ({
       id: f.id as string,
@@ -568,6 +637,13 @@ export async function adminListAssetTypes(): Promise<AssetTypeDetail[]> {
       isSearchable: Boolean(f.isSearchable),
       isFilterable: Boolean(f.isFilterable),
       isPublic: Boolean(f.isPublic),
+      isArchived: Boolean(f.isArchived),
+      placeholderEn: (f.placeholderEn as string | null) ?? null,
+      placeholderAr: (f.placeholderAr as string | null) ?? null,
+      descriptionEn: (f.descriptionEn as string | null) ?? null,
+      descriptionAr: (f.descriptionAr as string | null) ?? null,
+      validationRules:
+        (f.validationRules as { min?: number; max?: number; pattern?: string } | null) ?? null,
       options: (f.options as Array<Record<string, unknown>> | null) ?? null,
       sortOrder: Number(f.sortOrder ?? 0),
     })),
@@ -587,7 +663,9 @@ export async function adminGetAssetType(idOrSlug: string): Promise<AssetTypeDeta
     descriptionAr: (raw.descriptionAr as string | null) ?? null,
     isSystem: Boolean(raw.isSystem),
     isActive: Boolean(raw.isActive),
+    isArchived: Boolean(raw.isArchived),
     sortOrder: Number(raw.sortOrder ?? 0),
+    assetCount: Number(raw.assetCount ?? 0),
     createdAt: raw.createdAt as string,
     fields: fields.map((f) => ({
       id: f.id as string,
@@ -599,6 +677,13 @@ export async function adminGetAssetType(idOrSlug: string): Promise<AssetTypeDeta
       isSearchable: Boolean(f.isSearchable),
       isFilterable: Boolean(f.isFilterable),
       isPublic: Boolean(f.isPublic),
+      isArchived: Boolean(f.isArchived),
+      placeholderEn: (f.placeholderEn as string | null) ?? null,
+      placeholderAr: (f.placeholderAr as string | null) ?? null,
+      descriptionEn: (f.descriptionEn as string | null) ?? null,
+      descriptionAr: (f.descriptionAr as string | null) ?? null,
+      validationRules:
+        (f.validationRules as { min?: number; max?: number; pattern?: string } | null) ?? null,
       options: (f.options as Array<Record<string, unknown>> | null) ?? null,
       sortOrder: Number(f.sortOrder ?? 0),
     })),
@@ -606,7 +691,8 @@ export async function adminGetAssetType(idOrSlug: string): Promise<AssetTypeDeta
 }
 
 export async function adminGetLandFieldValues(landId: string): Promise<AssetFieldValue[]> {
-  const res = await adminDataApi.assetFieldValuesGet(landId);
+  // Admin endpoint keeps private fields visible; the public endpoint would hide them.
+  const res = await adminDataApi.adminAssetFieldValuesGet(landId);
   const raw = res.data.data as Record<string, unknown>[];
   return (raw ?? []).map((f) => ({
     fieldKey: f.fieldKey as string,
@@ -622,4 +708,139 @@ export async function adminGetLandFieldValues(landId: string): Promise<AssetFiel
 export async function adminSaveLandFieldValues(landId: string, values: Record<string, unknown>) {
   const res = await adminDataApi.assetFieldValuesSave(landId, values);
   return res.data.data;
+}
+
+export const CUSTOM_FIELD_TYPES = [
+  "text",
+  "textarea",
+  "number",
+  "decimal",
+  "boolean",
+  "date",
+  "select",
+  "multi_select",
+  "url",
+  "image",
+  "document",
+] as const;
+
+export type CustomFieldType = (typeof CUSTOM_FIELD_TYPES)[number];
+
+export interface CustomFieldOption {
+  value: string;
+  labelEn: string;
+  labelAr: string;
+}
+
+export interface CustomFieldFormValue {
+  id?: string;
+  fieldKey: string;
+  fieldType: CustomFieldType;
+  labelEn: string;
+  labelAr: string;
+  placeholderEn?: string;
+  placeholderAr?: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  isRequired: boolean;
+  isSearchable: boolean;
+  isFilterable: boolean;
+  isPublic: boolean;
+  options: CustomFieldOption[];
+  validationRules?: { min?: number; max?: number; pattern?: string };
+  sortOrder: number;
+}
+
+export function emptyCustomField(): CustomFieldFormValue {
+  return {
+    fieldKey: "",
+    fieldType: "text",
+    labelEn: "",
+    labelAr: "",
+    placeholderEn: "",
+    placeholderAr: "",
+    descriptionEn: "",
+    descriptionAr: "",
+    isRequired: false,
+    isSearchable: false,
+    isFilterable: false,
+    isPublic: true,
+    options: [],
+    validationRules: {},
+    sortOrder: 0,
+  };
+}
+
+export interface AssetTypeFormValue {
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  sortOrder: number;
+}
+
+export async function adminCreateAssetType(data: AssetTypeFormValue) {
+  const res = await adminDataApi.assetTypeCreate(data as unknown as Record<string, unknown>);
+  return res.data.data as AssetTypeDetail;
+}
+
+export async function adminUpdateAssetType(
+  id: string,
+  data: Partial<AssetTypeFormValue> & {
+    isActive?: boolean;
+    isArchived?: boolean;
+  },
+) {
+  const res = await adminDataApi.assetTypeUpdate(id, data as unknown as Record<string, unknown>);
+  return res.data.data as AssetTypeDetail;
+}
+
+export async function adminSetAssetTypeActive(id: string, isActive: boolean) {
+  const res = await adminDataApi.assetTypeSetActive(id, isActive);
+  return res.data.data as AssetTypeDetail;
+}
+
+export async function adminArchiveAssetType(id: string) {
+  const res = await adminDataApi.assetTypeArchive(id);
+  return res.data.data as AssetTypeDetail;
+}
+
+export async function adminAddAssetField(typeId: string, data: CustomFieldFormValue) {
+  const res = await adminDataApi.assetFieldCreate(
+    typeId,
+    data as unknown as Record<string, unknown>,
+  );
+  return res.data.data as AssetTypeFieldDef;
+}
+
+export async function adminUpdateAssetField(fieldId: string, data: Partial<CustomFieldFormValue>) {
+  const res = await adminDataApi.assetFieldUpdate(
+    fieldId,
+    data as unknown as Record<string, unknown>,
+  );
+  return res.data.data as AssetTypeFieldDef;
+}
+
+export async function adminArchiveAssetField(fieldId: string) {
+  const res = await adminDataApi.assetFieldArchive(fieldId);
+  return res.data.data as AssetTypeFieldDef;
+}
+
+export async function adminReorderAssetFields(
+  typeId: string,
+  fields: Array<{ id: string; sortOrder: number }>,
+) {
+  const res = await adminDataApi.assetFieldsReorder(typeId, fields);
+  return res.data.data as Array<{ id: string; sortOrder: number }>;
+}
+
+export async function adminUploadLandGallery(landId: string, files: File[]): Promise<string[]> {
+  const res = await adminDataApi.uploadLandGallery(landId, files);
+  return (res.data.data?.gallery ?? []) as string[];
+}
+
+export async function adminUploadLandDocuments(landId: string, files: File[]): Promise<string[]> {
+  const res = await adminDataApi.uploadLandDocuments(landId, files);
+  return (res.data.data?.documents ?? []) as string[];
 }

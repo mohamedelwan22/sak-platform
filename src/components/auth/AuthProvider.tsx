@@ -80,7 +80,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data: response } = await authApi.refresh(refreshToken);
         if (response.success && response.data) {
-          tokenStorage.setTokens(response.data.accessToken, response.data.refreshToken);
+          tokenStorage.setTokens(
+            response.data.accessToken,
+            response.data.refreshToken,
+            response.data.csrfToken,
+          );
           scheduleRefresh(response.data.accessToken);
         }
       } catch {
@@ -176,7 +180,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!response.data.success || !response.data.data) {
         throw new Error(response.data.error?.message || "Login failed");
       }
-      tokenStorage.setTokens(response.data.data.accessToken, response.data.data.refreshToken);
+      tokenStorage.setTokens(
+        response.data.data.accessToken,
+        response.data.data.refreshToken,
+        response.data.data.csrfToken,
+      );
       try {
         const meResponse = await authApi.me();
         if (meResponse.data.success && meResponse.data.data) {
@@ -222,7 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const payload = response.data as AuthSessionResponse;
 
-      tokenStorage.setTokens(payload.accessToken, payload.refreshToken);
+      tokenStorage.setTokens(payload.accessToken, payload.refreshToken, payload.csrfToken);
       try {
         const meResponse = await authApi.me();
         if (meResponse.data.success && meResponse.data.data) {
@@ -268,7 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const payload = response.data as AuthSessionResponse;
 
-      tokenStorage.setTokens(payload.accessToken, payload.refreshToken);
+      tokenStorage.setTokens(payload.accessToken, payload.refreshToken, payload.csrfToken);
       try {
         const meResponse = await authApi.me();
         if (meResponse.data.success && meResponse.data.data) {
@@ -339,7 +347,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!response.success || !response.data) {
       throw new Error(response.error?.message || "Refresh failed");
     }
-    tokenStorage.setTokens(response.data.accessToken, response.data.refreshToken);
+    tokenStorage.setTokens(
+      response.data.accessToken,
+      response.data.refreshToken,
+      response.data.csrfToken,
+    );
     scheduleRefresh(response.data.accessToken);
   }, [scheduleRefresh]);
 
@@ -363,7 +375,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!response.success || !response.data) {
         throw new Error(response.error?.message || "Verification failed");
       }
-      tokenStorage.setTokens(response.data.accessToken, response.data.refreshToken);
+      tokenStorage.setTokens(
+        response.data.accessToken,
+        response.data.refreshToken,
+        response.data.csrfToken,
+      );
       try {
         const meResponse = await authApi.me();
         if (meResponse.data.success && meResponse.data.data) {

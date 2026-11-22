@@ -10,6 +10,8 @@ import { publicApi } from "@/api/public.api";
 import { fmtUSD, fmtNum } from "@/lib/format";
 import { heroLand, landImage } from "@/lib/images";
 import { t, getLanguage } from "@/i18n";
+import { assetTypesQuery, type PublicAssetType } from "@/lib/queries";
+import { cardMetrics, categoryLabel } from "@/lib/asset-display";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -159,6 +161,7 @@ function HowItWorks() {
 
 function FeaturedAssets() {
   const { data: lands } = useQuery(landsQuery);
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
   return (
     <section className="bg-secondary/60 py-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
@@ -188,7 +191,7 @@ function FeaturedAssets() {
                 status: string;
                 cover_image_url: string | null;
               }) => (
-                <LandCard key={land.id} land={land} />
+                <LandCard key={land.id} land={land} assetTypes={assetTypes} />
               ),
             )}
         </div>
@@ -199,6 +202,7 @@ function FeaturedAssets() {
 
 export function LandCard({
   land,
+  assetTypes = [],
 }: {
   land: {
     id: string;
@@ -210,13 +214,15 @@ export function LandCard({
     maturity_months: number;
     total_sak_inventory: number;
     available_sak: number;
+    unit_price_sak?: string | number | null;
     status: string;
     cover_image_url: string | null;
   };
+  assetTypes?: PublicAssetType[];
 }) {
-  const totalSak = Number(land.total_sak_inventory) || 0;
-  const availableSak = Number(land.available_sak) || 0;
-  const soldPct = totalSak > 0 ? Math.round(((totalSak - availableSak) / totalSak) * 100) : 0;
+  const metrics = cardMetrics(land);
+  const soldPct = 100 - metrics.progress;
+  const category = categoryLabel(getLanguage(), land.asset_type, assetTypes);
   return (
     <Link
       to="/assets/$landId"
@@ -232,8 +238,13 @@ export function LandCard({
           height={683}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute top-3 start-3">
+        <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2">
           <StatusBadge status={land.status} />
+          {category && (
+            <span className="bg-background/80 rounded-md px-2 py-1 text-[11px] font-semibold text-foreground backdrop-blur">
+              {category}
+            </span>
+          )}
         </div>
       </div>
       <div className="p-5">
@@ -243,16 +254,28 @@ export function LandCard({
           {land.city}
           {t("home.k10001")} {land.country}
         </p>
-        <div className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{t("home.k2")}</span>
-          <span className="num font-bold text-success">{Number(land.expected_roi)}%</span>
-        </div>
-        <div className="mt-2 flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{t("home.k3")}</span>
-          <span className="num font-semibold text-foreground">
-            {land.maturity_months} {t("common.monthSuffix")}
-          </span>
-        </div>
+        {metrics.roi !== undefined && (
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{t("home.k2")}</span>
+            <span className="num font-bold text-success">{metrics.roi}%</span>
+          </div>
+        )}
+        {metrics.unitPriceSak !== undefined && (
+          <div className="mt-2 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{t("customAssets.unitPriceSak")}</span>
+            <span className="num font-semibold text-foreground">
+              {fmtNum(metrics.unitPriceSak)} SAK
+            </span>
+          </div>
+        )}
+        {land.maturity_months > 0 && (
+          <div className="mt-2 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{t("home.k3")}</span>
+            <span className="num font-semibold text-foreground">
+              {land.maturity_months} {t("common.monthSuffix")}
+            </span>
+          </div>
+        )}
         <div className="mt-4">
           <div className="mb-1 flex justify-between text-xs text-muted-foreground">
             <span>{t("home.k4")}</span>

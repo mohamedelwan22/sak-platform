@@ -6,7 +6,10 @@ import { HttpStatus } from "../../../common/responses/http-status.js";
 import { ValidationError } from "../../../lib/errors.js";
 import { auditService } from "../../audit/controllers/audit.controller.js";
 import { AuditActions } from "../../audit/constants/index.js";
+import { toDecimal } from "../../../lib/money.js";
 import { assertLandStatusTransition } from "../services/land-status.service.js";
+import { assertAssetTypeAllowed } from "../services/asset-type-resolver.js";
+import { mapAssetLand, validateFinancialConfig } from "../mappers/asset-land.mapper.js";
 
 function mapLand(land: Record<string, unknown>) {
   return {
@@ -40,6 +43,7 @@ function mapLand(land: Record<string, unknown>) {
     updated_at: land.updatedAt,
     _count: land._count,
     project: land.project,
+    ...mapAssetLand(land),
   };
 }
 
@@ -143,11 +147,31 @@ export class LandController {
       }
     }
 
-    const availableSak = Number(d.availableSak ?? d.totalSakInventory ?? 0);
-    const totalSakInventory = Number(d.totalSakInventory ?? availableSak);
-    if (availableSak > totalSakInventory) {
-      throw new ValidationError("availableSak cannot exceed totalSakInventory");
-    }
+    const assetType = String(d.assetType ?? "land");
+    const resolvedAssetType = await assertAssetTypeAllowed(assetType);
+
+    const availableSakDecimal = toDecimal(d.availableSak ?? d.totalSakInventory ?? 0);
+    const totalSakInventoryDecimal = toDecimal(
+      d.totalSakInventory ?? availableSakDecimal.toString(),
+    );
+    const unitPriceSakDecimal = toDecimal(d.unitPriceSak ?? 1);
+    const unitCountDecimal = toDecimal(
+      d.unitCount ??
+        (unitPriceSakDecimal.greaterThan(0)
+          ? totalSakInventoryDecimal.dividedBy(unitPriceSakDecimal).toString()
+          : "0"),
+    );
+    const minInvestmentUnitsDecimal = toDecimal(d.minInvestmentUnits ?? 1);
+
+    validateFinancialConfig({
+      unitPriceSak: unitPriceSakDecimal,
+      unitCount: unitCountDecimal,
+      minInvestmentUnits: minInvestmentUnitsDecimal,
+      totalSakInventory: totalSakInventoryDecimal,
+      availableSak: availableSakDecimal,
+      investmentStartDate: d.investmentStartDate,
+      investmentClosingDate: d.investmentClosingDate,
+    });
 
     const land = await prisma.land.create({
       data: {
@@ -156,12 +180,22 @@ export class LandController {
         titleEn: d.titleEn ?? "",
         descriptionAr: d.descriptionAr ?? "",
         descriptionEn: d.descriptionEn ?? "",
-        assetType: d.assetType ?? "land",
+        assetType,
+        assetTypeId: resolvedAssetType.assetTypeId ?? null,
+        unitCount: unitCountDecimal,
+        unitPriceSak: unitPriceSakDecimal,
+        minInvestmentUnits: minInvestmentUnitsDecimal,
+        pricingStrategy: d.pricingStrategy ?? "sak_per_unit",
+        financialConfigState: d.financialConfigState ?? "configured",
+        investmentStartDate: d.investmentStartDate ? new Date(d.investmentStartDate) : null,
+        investmentClosingDate: d.investmentClosingDate ? new Date(d.investmentClosingDate) : null,
+        investmentStatus:
+          d.investmentStatus ?? (String(d.status ?? "draft") === "draft" ? "draft" : "active"),
         country: d.country ?? "",
         city: d.city ?? "",
         areaM2: d.areaM2 ?? 0,
-        totalSakInventory,
-        availableSak,
+        totalSakInventory: totalSakInventoryDecimal,
+        availableSak: availableSakDecimal,
         maturityMonths: d.maturityMonths ?? 12,
         expectedRoi: d.expectedRoi ?? 0,
         riskLevel: d.riskLevel ?? "low",
@@ -218,15 +252,41 @@ export class LandController {
     }
 
     const existingObj = existing as unknown as Record<string, unknown>;
-    const totalInventory =
-      d.totalSakInventory !== undefined
-        ? Number(d.totalSakInventory)
-        : Number(existingObj.totalSakInventory);
-    const available =
-      d.availableSak !== undefined ? Number(d.availableSak) : Number(existingObj.availableSak);
-    if (available > totalInventory) {
-      throw new ValidationError("availableSak cannot exceed totalSakInventory");
-    }
+    const nextAssetType =
+      d.assetType !== undefined ? String(d.assetType) : String(existingObj.assetType ?? "land");
+    const resolvedAssetType =
+      d.assetType !== undefined
+        ? await assertAssetTypeAllowed(nextAssetType)
+        : { slug: nextAssetType, assetTypeId: existingObj.assetTypeId as string | undefined };
+
+    const availableSakDecimal = toDecimal(d.availableSak ?? existingObj.availableSak ?? 0);
+    const totalSakInventoryDecimal = toDecimal(
+      d.totalSakInventory ?? existingObj.totalSakInventory ?? 0,
+    );
+    const unitPriceSakDecimal = toDecimal(d.unitPriceSak ?? existingObj.unitPriceSak ?? 1);
+    const unitCountDecimal = toDecimal(
+      d.unitCount ??
+        existingObj.unitCount ??
+        (unitPriceSakDecimal.greaterThan(0)
+          ? totalSakInventoryDecimal.dividedBy(unitPriceSakDecimal).toString()
+          : "0"),
+    );
+    const minInvestmentUnitsDecimal = toDecimal(
+      d.minInvestmentUnits ?? existingObj.minInvestmentUnits ?? 1,
+    );
+
+    validateFinancialConfig({
+      unitPriceSak: unitPriceSakDecimal,
+      unitCount: unitCountDecimal,
+      minInvestmentUnits: minInvestmentUnitsDecimal,
+      totalSakInventory: totalSakInventoryDecimal,
+      availableSak: availableSakDecimal,
+      investmentStartDate: d.investmentStartDate ?? existingObj.investmentStartDate,
+      investmentClosingDate: d.investmentClosingDate ?? existingObj.investmentClosingDate,
+    });
+
+    const totalInventory = totalSakInventoryDecimal.toNumber();
+    const available = availableSakDecimal.toNumber();
 
     let transitionNote: string | undefined;
     if (d.status && d.status !== existing.status) {
@@ -249,12 +309,33 @@ export class LandController {
         ...(d.titleEn !== undefined && { titleEn: d.titleEn }),
         ...(d.descriptionAr !== undefined && { descriptionAr: d.descriptionAr }),
         ...(d.descriptionEn !== undefined && { descriptionEn: d.descriptionEn }),
-        ...(d.assetType !== undefined && { assetType: d.assetType }),
+        ...(d.assetType !== undefined && {
+          assetType: nextAssetType,
+          assetTypeId: resolvedAssetType.assetTypeId ?? null,
+        }),
+        ...(d.unitCount !== undefined && { unitCount: unitCountDecimal }),
+        ...(d.unitPriceSak !== undefined && { unitPriceSak: unitPriceSakDecimal }),
+        ...(d.minInvestmentUnits !== undefined && {
+          minInvestmentUnits: minInvestmentUnitsDecimal,
+        }),
+        ...(d.pricingStrategy !== undefined && { pricingStrategy: d.pricingStrategy }),
+        ...(d.financialConfigState !== undefined && {
+          financialConfigState: d.financialConfigState,
+        }),
+        ...(d.investmentStartDate !== undefined && {
+          investmentStartDate: d.investmentStartDate ? new Date(d.investmentStartDate) : null,
+        }),
+        ...(d.investmentClosingDate !== undefined && {
+          investmentClosingDate: d.investmentClosingDate ? new Date(d.investmentClosingDate) : null,
+        }),
+        ...(d.investmentStatus !== undefined && { investmentStatus: d.investmentStatus }),
         ...(d.country !== undefined && { country: d.country }),
         ...(d.city !== undefined && { city: d.city }),
         ...(d.areaM2 !== undefined && { areaM2: d.areaM2 }),
-        ...(d.totalSakInventory !== undefined && { totalSakInventory: d.totalSakInventory }),
-        ...(d.availableSak !== undefined && { availableSak: d.availableSak }),
+        ...(d.totalSakInventory !== undefined && {
+          totalSakInventory: totalSakInventoryDecimal,
+        }),
+        ...(d.availableSak !== undefined && { availableSak: availableSakDecimal }),
         ...(d.maturityMonths !== undefined && { maturityMonths: d.maturityMonths }),
         ...(d.expectedRoi !== undefined && { expectedRoi: d.expectedRoi }),
         ...(d.riskLevel !== undefined && { riskLevel: d.riskLevel }),

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PublicLayout } from "@/components/PublicLayout";
 import { SectionHeading, Spinner, EmptyState } from "@/components/shared/ui-kit";
-import { projectsQuery, landsQuery } from "@/lib/queries";
+import { projectsQuery, landsQuery, assetTypesQuery } from "@/lib/queries";
 import { LandCard } from "@/routes/index";
 import { Landmark } from "lucide-react";
 import { t } from "@/i18n";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/projects")({
 function ProjectsPage() {
   const { data: projects, isLoading: pl } = useQuery(projectsQuery);
   const { data: lands, isLoading: ll } = useQuery(landsQuery);
+  const { data: assetTypes = [] } = useQuery(assetTypesQuery);
 
   return (
     <PublicLayout>
@@ -83,7 +84,7 @@ function ProjectsPage() {
                             status: string;
                             cover_image_url: string | null;
                           }) => (
-                            <LandCard key={land.id} land={land} />
+                            <LandCard key={land.id} land={land} assetTypes={assetTypes} />
                           ),
                         )}
                       </div>

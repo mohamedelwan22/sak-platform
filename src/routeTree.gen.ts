@@ -68,10 +68,12 @@ import { Route as AuthenticatedAdminLandsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminKycRouteImport } from './routes/_authenticated/admin/kyc'
 import { Route as AuthenticatedAdminInvestorsRouteImport } from './routes/_authenticated/admin/investors'
 import { Route as AuthenticatedAdminInvestmentRequestsRouteImport } from './routes/_authenticated/admin/investment-requests'
+import { Route as AuthenticatedAdminInvestmentConfigRouteImport } from './routes/_authenticated/admin/investment-config'
 import { Route as AuthenticatedAdminHomepageRouteImport } from './routes/_authenticated/admin/homepage'
 import { Route as AuthenticatedAdminGoldRouteImport } from './routes/_authenticated/admin/gold'
 import { Route as AuthenticatedAdminDepositsRouteImport } from './routes/_authenticated/admin/deposits'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin/customers'
+import { Route as AuthenticatedAdminCustomFieldsRouteImport } from './routes/_authenticated/admin/custom-fields'
 import { Route as AuthenticatedAdminCountriesRouteImport } from './routes/_authenticated/admin/countries'
 import { Route as AuthenticatedAdminCommissionsRouteImport } from './routes/_authenticated/admin/commissions'
 import { Route as AuthenticatedAdminCitiesRouteImport } from './routes/_authenticated/admin/cities'
@@ -79,6 +81,7 @@ import { Route as AuthenticatedAdminBrokersRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBrokerApplicationsRouteImport } from './routes/_authenticated/admin/broker-applications'
 import { Route as AuthenticatedAdminBroadcastsRouteImport } from './routes/_authenticated/admin/broadcasts'
 import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin/audit-log'
+import { Route as AuthenticatedAdminAssetTypesRouteImport } from './routes/_authenticated/admin/asset-types'
 import { Route as AuthenticatedInvestmentRequestsIdPaymentRouteImport } from './routes/_authenticated/investment-requests.$id.payment'
 import { Route as AuthenticatedAdminInvestorsIdRouteImport } from './routes/_authenticated/admin/investors.$id'
 import { Route as AuthenticatedAdminInvestmentRequestsIdRouteImport } from './routes/_authenticated/admin/investment-requests.$id'
@@ -400,6 +403,12 @@ const AuthenticatedAdminInvestmentRequestsRoute =
     path: '/investment-requests',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminInvestmentConfigRoute =
+  AuthenticatedAdminInvestmentConfigRouteImport.update({
+    id: '/investment-config',
+    path: '/investment-config',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminHomepageRoute =
   AuthenticatedAdminHomepageRouteImport.update({
     id: '/homepage',
@@ -421,6 +430,12 @@ const AuthenticatedAdminCustomersRoute =
   AuthenticatedAdminCustomersRouteImport.update({
     id: '/customers',
     path: '/customers',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminCustomFieldsRoute =
+  AuthenticatedAdminCustomFieldsRouteImport.update({
+    id: '/custom-fields',
+    path: '/custom-fields',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminCountriesRoute =
@@ -463,6 +478,12 @@ const AuthenticatedAdminAuditLogRoute =
   AuthenticatedAdminAuditLogRouteImport.update({
     id: '/audit-log',
     path: '/audit-log',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAssetTypesRoute =
+  AuthenticatedAdminAssetTypesRouteImport.update({
+    id: '/asset-types',
+    path: '/asset-types',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedInvestmentRequestsIdPaymentRoute =
@@ -539,6 +560,7 @@ export interface FileRoutesByFullPath {
   '/broker/referrals': typeof BrokerReferralsRoute
   '/broker/viewings': typeof BrokerViewingsRoute
   '/broker/': typeof BrokerIndexRoute
+  '/admin/asset-types': typeof AuthenticatedAdminAssetTypesRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
@@ -546,10 +568,12 @@ export interface FileRoutesByFullPath {
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/admin/countries': typeof AuthenticatedAdminCountriesRoute
+  '/admin/custom-fields': typeof AuthenticatedAdminCustomFieldsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRouteWithChildren
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/gold': typeof AuthenticatedAdminGoldRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/admin/investment-config': typeof AuthenticatedAdminInvestmentConfigRoute
   '/admin/investment-requests': typeof AuthenticatedAdminInvestmentRequestsRouteWithChildren
   '/admin/investors': typeof AuthenticatedAdminInvestorsRouteWithChildren
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -613,6 +637,7 @@ export interface FileRoutesByTo {
   '/broker/referrals': typeof BrokerReferralsRoute
   '/broker/viewings': typeof BrokerViewingsRoute
   '/broker': typeof BrokerIndexRoute
+  '/admin/asset-types': typeof AuthenticatedAdminAssetTypesRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
@@ -620,10 +645,12 @@ export interface FileRoutesByTo {
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/admin/countries': typeof AuthenticatedAdminCountriesRoute
+  '/admin/custom-fields': typeof AuthenticatedAdminCustomFieldsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRouteWithChildren
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/gold': typeof AuthenticatedAdminGoldRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/admin/investment-config': typeof AuthenticatedAdminInvestmentConfigRoute
   '/admin/investment-requests': typeof AuthenticatedAdminInvestmentRequestsRouteWithChildren
   '/admin/investors': typeof AuthenticatedAdminInvestorsRouteWithChildren
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -691,6 +718,7 @@ export interface FileRoutesById {
   '/broker/referrals': typeof BrokerReferralsRoute
   '/broker/viewings': typeof BrokerViewingsRoute
   '/broker/': typeof BrokerIndexRoute
+  '/_authenticated/admin/asset-types': typeof AuthenticatedAdminAssetTypesRoute
   '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/_authenticated/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/_authenticated/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
@@ -698,10 +726,12 @@ export interface FileRoutesById {
   '/_authenticated/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/_authenticated/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/_authenticated/admin/countries': typeof AuthenticatedAdminCountriesRoute
+  '/_authenticated/admin/custom-fields': typeof AuthenticatedAdminCustomFieldsRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRouteWithChildren
   '/_authenticated/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/_authenticated/admin/gold': typeof AuthenticatedAdminGoldRoute
   '/_authenticated/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/_authenticated/admin/investment-config': typeof AuthenticatedAdminInvestmentConfigRoute
   '/_authenticated/admin/investment-requests': typeof AuthenticatedAdminInvestmentRequestsRouteWithChildren
   '/_authenticated/admin/investors': typeof AuthenticatedAdminInvestorsRouteWithChildren
   '/_authenticated/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -769,6 +799,7 @@ export interface FileRouteTypes {
     | '/broker/referrals'
     | '/broker/viewings'
     | '/broker/'
+    | '/admin/asset-types'
     | '/admin/audit-log'
     | '/admin/broadcasts'
     | '/admin/broker-applications'
@@ -776,10 +807,12 @@ export interface FileRouteTypes {
     | '/admin/cities'
     | '/admin/commissions'
     | '/admin/countries'
+    | '/admin/custom-fields'
     | '/admin/customers'
     | '/admin/deposits'
     | '/admin/gold'
     | '/admin/homepage'
+    | '/admin/investment-config'
     | '/admin/investment-requests'
     | '/admin/investors'
     | '/admin/kyc'
@@ -843,6 +876,7 @@ export interface FileRouteTypes {
     | '/broker/referrals'
     | '/broker/viewings'
     | '/broker'
+    | '/admin/asset-types'
     | '/admin/audit-log'
     | '/admin/broadcasts'
     | '/admin/broker-applications'
@@ -850,10 +884,12 @@ export interface FileRouteTypes {
     | '/admin/cities'
     | '/admin/commissions'
     | '/admin/countries'
+    | '/admin/custom-fields'
     | '/admin/customers'
     | '/admin/deposits'
     | '/admin/gold'
     | '/admin/homepage'
+    | '/admin/investment-config'
     | '/admin/investment-requests'
     | '/admin/investors'
     | '/admin/kyc'
@@ -920,6 +956,7 @@ export interface FileRouteTypes {
     | '/broker/referrals'
     | '/broker/viewings'
     | '/broker/'
+    | '/_authenticated/admin/asset-types'
     | '/_authenticated/admin/audit-log'
     | '/_authenticated/admin/broadcasts'
     | '/_authenticated/admin/broker-applications'
@@ -927,10 +964,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/cities'
     | '/_authenticated/admin/commissions'
     | '/_authenticated/admin/countries'
+    | '/_authenticated/admin/custom-fields'
     | '/_authenticated/admin/customers'
     | '/_authenticated/admin/deposits'
     | '/_authenticated/admin/gold'
     | '/_authenticated/admin/homepage'
+    | '/_authenticated/admin/investment-config'
     | '/_authenticated/admin/investment-requests'
     | '/_authenticated/admin/investors'
     | '/_authenticated/admin/kyc'
@@ -1382,6 +1421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminInvestmentRequestsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/investment-config': {
+      id: '/_authenticated/admin/investment-config'
+      path: '/investment-config'
+      fullPath: '/admin/investment-config'
+      preLoaderRoute: typeof AuthenticatedAdminInvestmentConfigRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/homepage': {
       id: '/_authenticated/admin/homepage'
       path: '/homepage'
@@ -1408,6 +1454,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AuthenticatedAdminCustomersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/custom-fields': {
+      id: '/_authenticated/admin/custom-fields'
+      path: '/custom-fields'
+      fullPath: '/admin/custom-fields'
+      preLoaderRoute: typeof AuthenticatedAdminCustomFieldsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/countries': {
@@ -1457,6 +1510,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-log'
       fullPath: '/admin/audit-log'
       preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/asset-types': {
+      id: '/_authenticated/admin/asset-types'
+      path: '/asset-types'
+      fullPath: '/admin/asset-types'
+      preLoaderRoute: typeof AuthenticatedAdminAssetTypesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/investment-requests/$id/payment': {
@@ -1555,6 +1615,7 @@ const AuthenticatedAdminInvestorsRouteWithChildren =
   )
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAssetTypesRoute: typeof AuthenticatedAdminAssetTypesRoute
   AuthenticatedAdminAuditLogRoute: typeof AuthenticatedAdminAuditLogRoute
   AuthenticatedAdminBroadcastsRoute: typeof AuthenticatedAdminBroadcastsRoute
   AuthenticatedAdminBrokerApplicationsRoute: typeof AuthenticatedAdminBrokerApplicationsRoute
@@ -1562,10 +1623,12 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCitiesRoute: typeof AuthenticatedAdminCitiesRoute
   AuthenticatedAdminCommissionsRoute: typeof AuthenticatedAdminCommissionsRoute
   AuthenticatedAdminCountriesRoute: typeof AuthenticatedAdminCountriesRoute
+  AuthenticatedAdminCustomFieldsRoute: typeof AuthenticatedAdminCustomFieldsRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRouteWithChildren
   AuthenticatedAdminDepositsRoute: typeof AuthenticatedAdminDepositsRoute
   AuthenticatedAdminGoldRoute: typeof AuthenticatedAdminGoldRoute
   AuthenticatedAdminHomepageRoute: typeof AuthenticatedAdminHomepageRoute
+  AuthenticatedAdminInvestmentConfigRoute: typeof AuthenticatedAdminInvestmentConfigRoute
   AuthenticatedAdminInvestmentRequestsRoute: typeof AuthenticatedAdminInvestmentRequestsRouteWithChildren
   AuthenticatedAdminInvestorsRoute: typeof AuthenticatedAdminInvestorsRouteWithChildren
   AuthenticatedAdminKycRoute: typeof AuthenticatedAdminKycRoute
@@ -1584,6 +1647,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAssetTypesRoute: AuthenticatedAdminAssetTypesRoute,
     AuthenticatedAdminAuditLogRoute: AuthenticatedAdminAuditLogRoute,
     AuthenticatedAdminBroadcastsRoute: AuthenticatedAdminBroadcastsRoute,
     AuthenticatedAdminBrokerApplicationsRoute:
@@ -1592,11 +1656,14 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminCitiesRoute: AuthenticatedAdminCitiesRoute,
     AuthenticatedAdminCommissionsRoute: AuthenticatedAdminCommissionsRoute,
     AuthenticatedAdminCountriesRoute: AuthenticatedAdminCountriesRoute,
+    AuthenticatedAdminCustomFieldsRoute: AuthenticatedAdminCustomFieldsRoute,
     AuthenticatedAdminCustomersRoute:
       AuthenticatedAdminCustomersRouteWithChildren,
     AuthenticatedAdminDepositsRoute: AuthenticatedAdminDepositsRoute,
     AuthenticatedAdminGoldRoute: AuthenticatedAdminGoldRoute,
     AuthenticatedAdminHomepageRoute: AuthenticatedAdminHomepageRoute,
+    AuthenticatedAdminInvestmentConfigRoute:
+      AuthenticatedAdminInvestmentConfigRoute,
     AuthenticatedAdminInvestmentRequestsRoute:
       AuthenticatedAdminInvestmentRequestsRouteWithChildren,
     AuthenticatedAdminInvestorsRoute:
