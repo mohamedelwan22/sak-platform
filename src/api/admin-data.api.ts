@@ -100,6 +100,8 @@ export const adminDataApi = {
     apiClient.post(`/cms/asset-types/${id}/activate`, { isActive }),
   assetTypeArchive: (id: string) => apiClient.post(`/cms/asset-types/${id}/archive`),
 
+  assetFieldsList: (typeId: string, params?: { includeArchived?: boolean }) =>
+    apiClient.get(`/cms/asset-types/${typeId}/fields`, { params }),
   assetFieldCreate: (typeId: string, data: Record<string, unknown>) =>
     apiClient.post(`/cms/asset-types/${typeId}/fields`, data),
   assetFieldUpdate: (fieldId: string, data: Record<string, unknown>) =>

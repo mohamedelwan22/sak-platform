@@ -9,6 +9,7 @@ import {
   CUSTOM_FIELD_TYPES,
   adminAddAssetField,
   adminArchiveAssetField,
+  adminGetAssetFields,
   adminListAssetTypes,
   emptyCustomField,
   adminReorderAssetFields,
@@ -73,13 +74,21 @@ export function CustomFieldsPanel({
     activeTypes[0] ??
     null;
 
+  const { data: fetchedFields } = useQuery({
+    queryKey: ["admin-asset-fields", selectedType?.id],
+    queryFn: () => adminGetAssetFields(selectedType!.id),
+    enabled: Boolean(selectedType?.id),
+  });
+
   useEffect(() => {
-    setOrderedFields((selectedType?.fields ?? []).filter((field) => !field.isArchived));
+    const source = fetchedFields ?? selectedType?.fields ?? [];
+    setOrderedFields(source.filter((field) => !field.isArchived));
     setFormValue(null);
-  }, [selectedType?.id, selectedType?.fields]);
+  }, [selectedType?.id, fetchedFields, selectedType?.fields]);
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin-asset-types"] });
+    queryClient.invalidateQueries({ queryKey: ["admin-asset-fields"] });
     queryClient.invalidateQueries({ queryKey: ["admin-lands"] });
     queryClient.invalidateQueries({ queryKey: ["admin-land-field-values"] });
   };

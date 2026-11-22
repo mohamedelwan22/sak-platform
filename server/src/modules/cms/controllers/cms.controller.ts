@@ -149,6 +149,17 @@ export class CMSController {
     }
   }
 
+  async getAssetFields(req: Request, res: Response): Promise<void> {
+    try {
+      const typeId = String(req.params.typeId);
+      const includeArchived = String(req.query.includeArchived ?? "") === "true";
+      const fields = await cmsService.getAssetFields(typeId, { includeArchived });
+      sendSuccess(res, fields, "Asset fields retrieved");
+    } catch (err) {
+      handleError(res, err, "Failed to retrieve asset fields");
+    }
+  }
+
   async addAssetField(req: Request, res: Response): Promise<void> {
     try {
       const typeId = String(req.params.typeId);

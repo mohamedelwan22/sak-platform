@@ -390,6 +390,42 @@ export class CMSService {
   }
 
   /**
+   * List field definitions for an asset type. Admin-facing by default (includes
+   * private/non-public flags) so the builder can render and edit them. Filtered
+   * by the resolved asset type ID to prevent cross-type leakage.
+   */
+  async getAssetFields(
+    assetTypeIdOrSlug: string,
+    opts: { includeArchived?: boolean } = {},
+  ): Promise<any[]> {
+    const whereType: { id?: string; slug?: string } = UUID_PATTERN.test(assetTypeIdOrSlug)
+      ? { id: assetTypeIdOrSlug }
+      : { slug: assetTypeIdOrSlug };
+
+    let assetType = await prisma.assetType.findUnique({
+      where: whereType as any,
+      select: { id: true, slug: true, isArchived: true, isActive: true },
+    });
+    if (!assetType && UUID_PATTERN.test(assetTypeIdOrSlug)) {
+      assetType = await prisma.assetType.findUnique({
+        where: { slug: assetTypeIdOrSlug },
+        select: { id: true, slug: true, isArchived: true, isActive: true },
+      });
+    }
+    if (!assetType) throw new NotFoundError("Asset type not found");
+
+    const fieldWhere: Record<string, unknown> = { assetTypeId: assetType.id };
+    if (!opts.includeArchived) fieldWhere.isArchived = false;
+
+    const fields = await prisma.assetFieldDefinition.findMany({
+      where: fieldWhere as any,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+
+    return fields.map((field) => this.formatAssetField(field));
+  }
+
+  /**
    * Persist validated dynamic field values for a land/asset.
    * Archived definitions are ignored for new writes but their values are kept.
    */

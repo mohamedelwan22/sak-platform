@@ -43,6 +43,13 @@ router.post(
   requirePermission(Permissions.CMS_UPDATE),
   (req, res) => cmsController.archiveAssetType(req, res),
 );
+router.get(
+  "/asset-types/:typeId/fields",
+  authenticate,
+  requireRole("admin", "super_admin"),
+  requirePermission(Permissions.CMS_UPDATE),
+  (req, res) => cmsController.getAssetFields(req, res),
+);
 router.post(
   "/asset-types/:typeId/fields",
   authenticate,

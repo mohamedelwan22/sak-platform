@@ -806,6 +806,34 @@ export async function adminArchiveAssetType(id: string) {
   return res.data.data as AssetTypeDetail;
 }
 
+export async function adminGetAssetFields(
+  typeId: string,
+  params?: { includeArchived?: boolean },
+): Promise<AssetTypeFieldDef[]> {
+  const res = await adminDataApi.assetFieldsList(typeId, params);
+  const raw = res.data.data;
+  const list = Array.isArray(raw) ? (raw as Record<string, unknown>[]) : [];
+  return list.map((f) => ({
+    id: f.id as string,
+    fieldKey: f.fieldKey as string,
+    labelEn: f.labelEn as string,
+    labelAr: f.labelAr as string,
+    fieldType: f.fieldType as CustomFieldType,
+    isRequired: Boolean(f.isRequired),
+    isSearchable: Boolean(f.isSearchable),
+    isFilterable: Boolean(f.isFilterable),
+    isPublic: Boolean(f.isPublic),
+    options: (f.options as Record<string, unknown>[] | null) ?? null,
+    sortOrder: Number(f.sortOrder ?? 0),
+    isArchived: Boolean(f.isArchived),
+    placeholderEn: (f.placeholderEn as string | null) ?? null,
+    placeholderAr: (f.placeholderAr as string | null) ?? null,
+    descriptionEn: (f.descriptionEn as string | null) ?? null,
+    descriptionAr: (f.descriptionAr as string | null) ?? null,
+    validationRules: (f.validationRules as Record<string, unknown> | null) ?? null,
+  }));
+}
+
 export async function adminAddAssetField(typeId: string, data: CustomFieldFormValue) {
   const res = await adminDataApi.assetFieldCreate(
     typeId,
