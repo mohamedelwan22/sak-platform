@@ -196,7 +196,17 @@ export const AuditActions = {
   REFERRAL_WITHDRAWAL_REQUESTED: "referral.withdrawal_requested",
 
   // Customers
+  CUSTOMER_VIEWED: "customer.viewed",
+  CUSTOMER_FINANCIAL_VIEWED: "customer.financial_viewed",
+  CUSTOMER_KYC_VIEWED: "customer.kyc_viewed",
+  CUSTOMER_DOCUMENT_ACCESSED: "customer.document_accessed",
   CUSTOMER_STATUS_UPDATED: "customer.status_updated",
+  CUSTOMER_PROFILE_UPDATED: "customer.profile_updated",
+  CUSTOMER_KYC_DECIDED: "customer.kyc_decided",
+  CUSTOMER_PAYMENT_DECIDED: "customer.payment_decided",
+  CUSTOMER_INVESTMENT_DECIDED: "customer.investment_decided",
+  CUSTOMER_NOTIFICATION_SENT: "customer.notification_sent",
+  CUSTOMER_SUPPORT_ACTION: "customer.support_action",
 
   // CMS / Assets
   ASSET_TYPE_CREATED: "asset_type.created",

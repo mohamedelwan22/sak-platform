@@ -1,292 +1,630 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { ShieldAlert } from "lucide-react";
 import { PortalShell } from "@/components/PortalShell";
-import { Spinner, StatusBadge, StatsCard } from "@/components/shared/ui-kit";
-import { adminPhase04Api } from "@/api/phase04.api";
-import { fmtNum, fmtDateTime } from "@/lib/format";
-import { Building, Wallet, FileText, Shield, Calendar } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { t } from "@/i18n";
+import { extractErrorMessage } from "@/lib/apiError";
+import { impersonationStorage } from "@/lib/impersonationStorage";
+import {
+  customerApi,
+  openProtectedDocument,
+  type CustomerCertificate,
+  type CustomerHolding,
+  type CustomerInvestmentRequest,
+  type CustomerKyc,
+  type CustomerListResult,
+  type CustomerNotification,
+  type CustomerOrder,
+  type CustomerOverview,
+  type CustomerPaymentRequest,
+  type CustomerProfitPayout,
+  type CustomerSupportTicketDetail,
+  type CustomerSupportTicketSummary,
+  type CustomerTransaction,
+  type CustomerWallet,
+} from "@/api/customer.api";
+import {
+  ActivityPanel,
+  CustomerHeader,
+  DocumentsPanel,
+  InvestmentRequestsPanel,
+  InvestmentsPanel,
+  KycPanel,
+  NotificationsPanel,
+  OverviewPanel,
+  PaymentsPanel,
+  ProfilePanel,
+  ProfitsPanel,
+  SupportPanel,
+  TransactionsPanel,
+  WalletPanel,
+} from "@/components/customer/customer-panels";
+import {
+  CustomerWorkspace,
+  CUSTOMER_TABS,
+  type CustomerTabId,
+} from "@/components/customer/customer-workspace";
+import { queryState, type ListState } from "@/components/customer/customer-ui";
+import type { CustomerActivity } from "@/api/customer.api";
 
 export const Route = createFileRoute("/_authenticated/admin/customers/$id")({
-  component: AdminCustomerDetail,
+  component: AdminCustomerWorkspace,
 });
 
-function AdminCustomerDetail() {
-  const params = Route.useParams();
-  const id = params.id;
-  const qc = useQueryClient();
+const PAGE_SIZE = 20;
 
-  // Customer data query
-  const { data: customer, isLoading: customerLoading } = useQuery({
-    queryKey: ["admin-customer", id],
-    queryFn: async () => {
-      const res = await adminPhase04Api.customerById(id);
-      return res.data;
+/** Build a `ListState` from a paginated query without losing the server's paging facts. */
+function toListState<T>(
+  query: UseQueryResult<CustomerListResult<T>>,
+  page: number,
+  onPage: (page: number) => void,
+): ListState<T> {
+  const pagination = query.data?.pagination;
+  return {
+    rows: query.data?.rows ?? [],
+    total: pagination?.total ?? 0,
+    page: pagination?.page ?? page,
+    totalPages: Math.max(1, pagination?.totalPages ?? 1),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    refetch: () => {
+      void query.refetch();
     },
-    enabled: !!id,
+    onPage,
+  };
+}
+
+function AdminCustomerWorkspace() {
+  const { id } = useParams({ from: "/_authenticated/admin/customers/$id" });
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { data: permissions, isLoading: permissionsLoading } = usePermissions(user?.id);
+  const impersonating = useMemo(() => impersonationStorage.isActive(), []);
+
+  const [activeTab, setActiveTab] = useState<CustomerTabId>("overview");
+  const [pages, setPages] = useState<Record<string, number>>({});
+  const [txFilter, setTxFilter] = useState({ type: "", status: "" });
+  const [payFilter, setPayFilter] = useState({ type: "", status: "" });
+  const [notifFilter, setNotifFilter] = useState<"all" | "read" | "unread">("all");
+  const [activityFilter, setActivityFilter] = useState({ entityType: "" });
+  const [ticketId, setTicketId] = useState<string | null>(null);
+
+  const isSuperAdmin = user?.role === "super_admin";
+  const can = (permission: string): boolean =>
+    isSuperAdmin || (permissions ? permissions.includes(permission) : false);
+  const canUpdateCustomer = can("customers.update");
+  const canUpdateKyc = can("kyc.update");
+  const canUpdatePayments = can("payments.update");
+  const canUpdateInvestments = can("investments.update");
+  const canCreateNotifications = can("notifications.create");
+
+  const pageOf = (key: string) => pages[key] ?? 1;
+  const setPageOf = (key: string) => (page: number) =>
+    setPages((prev) => ({ ...prev, [key]: page }));
+
+  // ── queries ────────────────────────────────────────────────────────────────
+  const overviewQuery = useQuery({
+    queryKey: ["admin-customer", id, "overview"],
+    queryFn: () => customerApi.overview(id),
+    enabled: !!id && !impersonating,
   });
 
-  // Holdings query - customer investments
-  const { data: holdings, isLoading: holdingsLoading } = useQuery({
-    queryKey: ["admin-customer-holdings", id],
-    queryFn: async () => {
-      const res = await adminPhase04Api.holdings({ customerId: id, limit: 100 });
-      return res.data;
-    },
-    enabled: !!id,
+  const walletQuery = useQuery({
+    queryKey: ["admin-customer", id, "wallet"],
+    queryFn: () => customerApi.wallet(id),
+    enabled: !!id && !impersonating && activeTab === "wallet",
   });
 
-  // KYC data query
-  const { data: kycData, isLoading: kycLoading } = useQuery({
-    queryKey: ["admin-customer-kyc", id],
-    queryFn: async () => {
-      const res = await adminPhase04Api.kycList({ status: "all", page: 1, limit: 10 });
-      return res.data.data?.find((k: any) => k.userId === id) || null;
-    },
-    enabled: !!id,
+  const holdingsQuery = useQuery({
+    queryKey: ["admin-customer", id, "holdings", pageOf("holdings")],
+    queryFn: () => customerApi.holdings(id, { page: pageOf("holdings"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "investments",
   });
 
-  // Investment requests query
-  const { data: investmentRequests, isLoading: requestsLoading } = useQuery({
-    queryKey: ["admin-customer-requests", id],
-    queryFn: async () => {
-      const res = await adminPhase04Api.investmentRequests({ limit: 100, customerId: id });
-      return res.data;
-    },
-    enabled: !!id,
+  const ordersQuery = useQuery({
+    queryKey: ["admin-customer", id, "orders", pageOf("orders")],
+    queryFn: () => customerApi.orders(id, { page: pageOf("orders"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "investments",
   });
 
-  if (customerLoading || holdingsLoading || kycLoading) {
+  const requestsQuery = useQuery({
+    queryKey: ["admin-customer", id, "investment-requests", pageOf("requests")],
+    queryFn: () =>
+      customerApi.investmentRequests(id, { page: pageOf("requests"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "investmentRequests",
+  });
+
+  const transactionsQuery = useQuery({
+    queryKey: ["admin-customer", id, "transactions", pageOf("transactions"), txFilter],
+    queryFn: () =>
+      customerApi.transactions(id, {
+        page: pageOf("transactions"),
+        limit: PAGE_SIZE,
+        type: txFilter.type || undefined,
+        status: txFilter.status || undefined,
+      }),
+    enabled: !!id && !impersonating && activeTab === "transactions",
+  });
+
+  const paymentsQuery = useQuery({
+    queryKey: ["admin-customer", id, "payments", pageOf("payments"), payFilter],
+    queryFn: () =>
+      customerApi.paymentRequests(id, {
+        page: pageOf("payments"),
+        limit: PAGE_SIZE,
+        type: payFilter.type || undefined,
+        status: payFilter.status || undefined,
+      }),
+    enabled: !!id && !impersonating && activeTab === "payments",
+  });
+
+  const kycQuery = useQuery({
+    queryKey: ["admin-customer", id, "kyc", pageOf("kyc")],
+    queryFn: () => customerApi.kyc(id, { page: pageOf("kyc"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "kyc",
+  });
+
+  const profitsQuery = useQuery({
+    queryKey: ["admin-customer", id, "profits", pageOf("profits")],
+    queryFn: () => customerApi.profitPayouts(id, { page: pageOf("profits"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "profits",
+  });
+
+  const notificationsQuery = useQuery({
+    queryKey: ["admin-customer", id, "notifications", pageOf("notifications"), notifFilter],
+    queryFn: () =>
+      customerApi.notifications(id, {
+        page: pageOf("notifications"),
+        limit: PAGE_SIZE,
+        isRead: notifFilter === "all" ? undefined : notifFilter === "read" ? "true" : "false",
+      }),
+    enabled: !!id && !impersonating && activeTab === "notifications",
+  });
+
+  const supportQuery = useQuery({
+    queryKey: ["admin-customer", id, "support", pageOf("support")],
+    queryFn: () => customerApi.supportTickets(id, { page: pageOf("support"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "support",
+  });
+
+  const ticketQuery = useQuery({
+    queryKey: ["admin-customer", id, "support", "ticket", ticketId],
+    queryFn: () => customerApi.supportTicket(id, ticketId!),
+    enabled: !!id && !impersonating && activeTab === "support" && !!ticketId,
+  });
+
+  const certificatesQuery = useQuery({
+    queryKey: ["admin-customer", id, "certificates", pageOf("documents")],
+    queryFn: () => customerApi.certificates(id, { page: pageOf("documents"), limit: PAGE_SIZE }),
+    enabled: !!id && !impersonating && activeTab === "documents",
+  });
+
+  const activityQuery = useQuery({
+    queryKey: ["admin-customer", id, "activity", pageOf("activity"), activityFilter],
+    queryFn: () =>
+      customerApi.activity(id, {
+        page: pageOf("activity"),
+        limit: PAGE_SIZE,
+        entityType: activityFilter.entityType || undefined,
+      }),
+    enabled: !!id && !impersonating && activeTab === "activity",
+  });
+
+  const invalidateCustomer = () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin-customer", id] });
+  };
+
+  // ── mutations ──────────────────────────────────────────────────────────────
+  const statusMutation = useMutation({
+    mutationFn: ({ status, reason }: { status: string; reason: string }) =>
+      customerApi.updateStatus(id, status, reason || undefined),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.statusUpdated"));
+      invalidateCustomer();
+    },
+  });
+
+  const profileMutation = useMutation({
+    mutationFn: (patch: Record<string, unknown>) => customerApi.updateProfile(id, patch),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.profileUpdated"));
+      invalidateCustomer();
+    },
+  });
+
+  const kycApproveMutation = useMutation({
+    mutationFn: ({ kycId, reason }: { kycId: string; reason?: string }) =>
+      customerApi.approveKyc(id, kycId, reason),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.kycApproved"));
+      invalidateCustomer();
+    },
+  });
+
+  const kycRejectMutation = useMutation({
+    mutationFn: ({ kycId, reason }: { kycId: string; reason: string }) =>
+      customerApi.rejectKyc(id, kycId, reason),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.kycRejected"));
+      invalidateCustomer();
+    },
+  });
+
+  const paymentApproveMutation = useMutation({
+    mutationFn: ({ paymentId, reason }: { paymentId: string; reason?: string }) =>
+      customerApi.approvePayment(id, paymentId, reason),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.paymentApproved"));
+      invalidateCustomer();
+    },
+  });
+
+  const paymentRejectMutation = useMutation({
+    mutationFn: ({ paymentId, reason }: { paymentId: string; reason: string }) =>
+      customerApi.rejectPayment(id, paymentId, reason),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.paymentRejected"));
+      invalidateCustomer();
+    },
+  });
+
+  const investmentDecisionMutation = useMutation({
+    mutationFn: ({
+      requestId,
+      status,
+      note,
+    }: {
+      requestId: string;
+      status: string;
+      note?: string;
+    }) => customerApi.decideInvestment(id, requestId, status, note),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.investmentUpdated"));
+      invalidateCustomer();
+    },
+  });
+
+  const confirmPaymentMutation = useMutation({
+    mutationFn: ({ requestId, note }: { requestId: string; note?: string }) =>
+      customerApi.confirmInvestmentPayment(id, requestId, note),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.paymentConfirmed"));
+      invalidateCustomer();
+    },
+  });
+
+  const rejectPaymentMutation = useMutation({
+    mutationFn: ({ requestId, note }: { requestId: string; note: string }) =>
+      customerApi.rejectInvestmentPayment(id, requestId, note),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.paymentRejected"));
+      invalidateCustomer();
+    },
+  });
+
+  const notificationMutation = useMutation({
+    mutationFn: (input: { title: string; message: string; type: string; reason: string }) =>
+      customerApi.sendNotification(id, input),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.notificationSent"));
+      invalidateCustomer();
+    },
+  });
+
+  const replyMutation = useMutation({
+    mutationFn: ({ targetId, message }: { targetId: string; message: string }) =>
+      customerApi.replySupport(id, targetId, message),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.replySent"));
+      invalidateCustomer();
+    },
+  });
+
+  const supportStatusMutation = useMutation({
+    mutationFn: ({
+      targetId,
+      status,
+      reason,
+    }: {
+      targetId: string;
+      status: string;
+      reason: string;
+    }) => customerApi.updateSupportStatus(id, targetId, status, reason || undefined),
+    onSuccess: () => {
+      toast.success(t("adminCustomer.toast.ticketUpdated"));
+      invalidateCustomer();
+    },
+  });
+
+  /** Resolve an admin-only file URL and open it with the staff bearer token. */
+  const openFile = async (load: () => Promise<string>) => {
+    try {
+      const url = await load();
+      await openProtectedDocument(url);
+    } catch (error) {
+      toast.error(extractErrorMessage(error, t("adminCustomer.toast.fileFailed")));
+    }
+  };
+
+  // ── derived view data ──────────────────────────────────────────────────────
+  const visibleTabs = CUSTOMER_TABS.filter((tab) =>
+    tab.permission === null || permissionsLoading || isSuperAdmin
+      ? true
+      : (permissions?.includes(tab.permission) ?? false),
+  );
+  const effectiveTab = visibleTabs.some((tab) => tab.id === activeTab)
+    ? activeTab
+    : (visibleTabs[0]?.id ?? "overview");
+
+  const overviewState = queryState<CustomerOverview>({
+    data: overviewQuery.data,
+    isLoading: overviewQuery.isLoading,
+    isError: overviewQuery.isError,
+    error: overviewQuery.error,
+    refetch: () => {
+      void overviewQuery.refetch();
+    },
+  });
+
+  const supportDetail: ReturnType<typeof queryState<CustomerSupportTicketDetail>> | null = ticketId
+    ? queryState<CustomerSupportTicketDetail>({
+        data: ticketQuery.data,
+        isLoading: ticketQuery.isLoading,
+        isError: ticketQuery.isError,
+        error: ticketQuery.error,
+        refetch: () => {
+          void ticketQuery.refetch();
+        },
+      })
+    : null;
+
+  const renderPanel = () => {
+    switch (effectiveTab) {
+      case "overview":
+        return <OverviewPanel state={overviewState} />;
+      case "profile":
+        return (
+          <ProfilePanel
+            mode="admin"
+            state={overviewState}
+            canEdit={canUpdateCustomer}
+            onUpdate={async (patch) => {
+              await profileMutation.mutateAsync(patch);
+            }}
+          />
+        );
+      case "wallet":
+        return (
+          <WalletPanel
+            state={queryState<CustomerWallet | null>({
+              data: walletQuery.data,
+              isLoading: walletQuery.isLoading,
+              isError: walletQuery.isError,
+              error: walletQuery.error,
+              refetch: () => {
+                void walletQuery.refetch();
+              },
+            })}
+          />
+        );
+      case "investments":
+        return (
+          <InvestmentsPanel
+            holdings={toListState<CustomerHolding>(
+              holdingsQuery,
+              pageOf("holdings"),
+              setPageOf("holdings"),
+            )}
+            orders={toListState<CustomerOrder>(ordersQuery, pageOf("orders"), setPageOf("orders"))}
+          />
+        );
+      case "investmentRequests":
+        return (
+          <InvestmentRequestsPanel
+            mode="admin"
+            state={toListState<CustomerInvestmentRequest>(
+              requestsQuery,
+              pageOf("requests"),
+              setPageOf("requests"),
+            )}
+            canDecide={canUpdateInvestments}
+            onTransition={async (requestId, status, note) => {
+              await investmentDecisionMutation.mutateAsync({ requestId, status, note });
+            }}
+            onConfirmPayment={async (requestId, note) => {
+              await confirmPaymentMutation.mutateAsync({ requestId, note });
+            }}
+            onRejectPayment={async (requestId, note) => {
+              await rejectPaymentMutation.mutateAsync({ requestId, note });
+            }}
+            onViewProof={(requestId) =>
+              void openFile(async () => (await customerApi.investmentProof(id, requestId)).url)
+            }
+          />
+        );
+      case "transactions":
+        return (
+          <TransactionsPanel
+            state={toListState<CustomerTransaction>(
+              transactionsQuery,
+              pageOf("transactions"),
+              setPageOf("transactions"),
+            )}
+            filters={txFilter}
+            onFiltersChange={(next) => {
+              setTxFilter(next);
+              setPages((prev) => ({ ...prev, transactions: 1 }));
+            }}
+          />
+        );
+      case "payments":
+        return (
+          <PaymentsPanel
+            mode="admin"
+            state={toListState<CustomerPaymentRequest>(
+              paymentsQuery,
+              pageOf("payments"),
+              setPageOf("payments"),
+            )}
+            canDecide={canUpdatePayments}
+            filters={payFilter}
+            onFiltersChange={(next) => {
+              setPayFilter(next);
+              setPages((prev) => ({ ...prev, payments: 1 }));
+            }}
+            onApprove={async (paymentId, reason) => {
+              await paymentApproveMutation.mutateAsync({ paymentId, reason });
+            }}
+            onReject={async (paymentId, reason) => {
+              await paymentRejectMutation.mutateAsync({ paymentId, reason });
+            }}
+            onViewProof={(paymentId) =>
+              void openFile(async () => (await customerApi.paymentProof(id, paymentId)).url)
+            }
+          />
+        );
+      case "kyc":
+        return (
+          <KycPanel
+            mode="admin"
+            state={toListState<CustomerKyc>(kycQuery, pageOf("kyc"), setPageOf("kyc"))}
+            canDecide={canUpdateKyc}
+            onApprove={async (kycId, reason) => {
+              await kycApproveMutation.mutateAsync({ kycId, reason });
+            }}
+            onReject={async (kycId, reason) => {
+              await kycRejectMutation.mutateAsync({ kycId, reason });
+            }}
+            onViewDocument={(kycId, kind) =>
+              void openFile(async () => (await customerApi.kycDocument(id, kycId, kind)).url)
+            }
+          />
+        );
+      case "profits":
+        return (
+          <ProfitsPanel
+            state={toListState<CustomerProfitPayout>(
+              profitsQuery,
+              pageOf("profits"),
+              setPageOf("profits"),
+            )}
+          />
+        );
+      case "notifications":
+        return (
+          <NotificationsPanel
+            mode="admin"
+            state={toListState<CustomerNotification>(
+              notificationsQuery,
+              pageOf("notifications"),
+              setPageOf("notifications"),
+            )}
+            canSend={canCreateNotifications}
+            filter={notifFilter}
+            onFilterChange={(next) => {
+              setNotifFilter(next);
+              setPages((prev) => ({ ...prev, notifications: 1 }));
+            }}
+            onSend={async (input) => {
+              await notificationMutation.mutateAsync(input);
+            }}
+          />
+        );
+      case "support":
+        return (
+          <SupportPanel
+            mode="admin"
+            state={toListState<CustomerSupportTicketSummary>(
+              supportQuery,
+              pageOf("support"),
+              setPageOf("support"),
+            )}
+            selectedId={ticketId}
+            detail={supportDetail}
+            canAct={canUpdateCustomer}
+            onSelect={setTicketId}
+            onReply={async (targetId, message) => {
+              await replyMutation.mutateAsync({ targetId, message });
+            }}
+            onStatusChange={async (targetId, status, reason) => {
+              await supportStatusMutation.mutateAsync({ targetId, status, reason });
+            }}
+          />
+        );
+      case "documents":
+        return (
+          <DocumentsPanel
+            state={toListState<CustomerCertificate>(
+              certificatesQuery,
+              pageOf("documents"),
+              setPageOf("documents"),
+            )}
+            onDownload={(url) => void openFile(async () => url)}
+          />
+        );
+      case "activity":
+        return (
+          <ActivityPanel
+            state={toListState<CustomerActivity>(
+              activityQuery,
+              pageOf("activity"),
+              setPageOf("activity"),
+            )}
+            filters={activityFilter}
+            onFiltersChange={(next) => {
+              setActivityFilter(next);
+              setPages((prev) => ({ ...prev, activity: 1 }));
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (impersonating) {
     return (
-      <PortalShell title={t("_authenticatedAdminCustomersid.k10")}>
-        <div className="flex items-center justify-center py-12">
-          <Spinner className="h-8 w-8" />
+      <PortalShell title={t("adminCustomer.pageTitle")}>
+        <div className="card-luxe flex items-start gap-3 p-6">
+          <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-warning" />
+          <div>
+            <h1 className="text-lg font-bold text-foreground">
+              {t("adminCustomer.impersonation.title")}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("adminCustomer.impersonation.body")}
+            </p>
+          </div>
         </div>
       </PortalShell>
     );
   }
-
-  if (!customer) {
-    return (
-      <PortalShell title={t("_authenticatedAdminCustomersid.k11")}>
-        <div className="card-luxe p-8 text-center">
-          <p className="text-muted-foreground">{t("_authenticatedAdminCustomersid.k1")}</p>
-        </div>
-      </PortalShell>
-    );
-  }
-
-  const stats: Array<{
-    title: string;
-    value: string | number;
-    icon: typeof Wallet;
-    variant: "default" | "gold" | "success" | "danger" | "warning" | "info";
-  }> = [
-    {
-      title: t("_authenticatedAdminCustomersid.k14"),
-      value: fmtNum(holdings?.length || 0),
-      icon: Building,
-      variant: "info" as const,
-    },
-    {
-      title: t("_authenticatedAdminCustomersid.k15"),
-      value:
-        fmtNum(holdings?.reduce((sum: number, h: any) => sum + (h.value || 0), 0) || 0) + " USD",
-      icon: Wallet,
-      variant: "gold" as const,
-    },
-    {
-      title: t("_authenticatedAdminCustomersid.k16"),
-      value: kycData?.status || t("_authenticatedAdminCustomersid.k17"),
-      icon: Shield,
-      variant:
-        kycData?.status === "VERIFIED"
-          ? "success"
-          : kycData?.status === "REJECTED"
-            ? "danger"
-            : "warning",
-    },
-    {
-      title: t("_authenticatedAdminCustomersid.k18"),
-      value: investmentRequests?.length || 0,
-      icon: FileText,
-      variant: "info" as const,
-    },
-  ];
 
   return (
-    <PortalShell title={t("_authenticatedAdminCustomersid.k12")}>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">
-          {customer.firstName} {customer.lastName}
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          {customer.email} • {customer.phone || t("_authenticatedAdminCustomersid.k19")}
-        </p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        {stats.map((stat, index) => (
-          <StatsCard
-            key={index}
-            title={stat.title}
-            value={String(stat.value)}
-            icon={stat.icon}
-            variant={stat.variant}
+    <PortalShell title={t("adminCustomer.pageTitle")}>
+      <CustomerWorkspace
+        tabs={visibleTabs}
+        active={effectiveTab}
+        onSelect={setActiveTab}
+        header={
+          <CustomerHeader
+            mode="admin"
+            overview={overviewState}
+            canManageStatus={canUpdateCustomer}
+            onStatusChange={async (status, reason) => {
+              await statusMutation.mutateAsync({ status, reason });
+            }}
           />
-        ))}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Holdings Section */}
-        <div className="card-luxe p-6 lg:col-span-2">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-            <Building className="h-5 w-5 text-gold" />
-            {t("_authenticatedAdminCustomersid.k10000")}
-            {holdings?.length || 0})
-          </h2>
-          {holdings?.length ? (
-            <div className="space-y-3">
-              {holdings.map((holding: any) => (
-                <div
-                  key={holding.id}
-                  className="flex justify-between items-center p-3 rounded-lg bg-secondary/50 hover:bg-secondary/70 transition-colors"
-                >
-                  <div>
-                    <p className="font-medium text-foreground">{holding.assetName}</p>
-                    <p className="text-sm text-muted-foreground">{holding.assetType}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {t("_authenticatedAdminCustomersid.k10001")} {holding.customerId}
-                    </p>
-                  </div>
-                  <div className="text-start">
-                    <p className="font-bold text-gold">
-                      {fmtNum(holding.quantity)}
-                      {t("_authenticatedAdminCustomersid.k10000")}
-                    </p>
-                    <p className="text-sm text-foreground">{fmtNum(holding.value)} USD</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {t("_authenticatedAdminCustomersid.k10002")}{" "}
-                      {fmtDateTime(holding.maturityDate)}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted-foreground text-center py-8">
-              {t("_authenticatedAdminCustomersid.k2")}
-            </p>
-          )}
-        </div>
-
-        {/* KYC Section */}
-        <div className="card-luxe p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-            <Shield className="h-5 w-5 text-gold" />
-            {t("_authenticatedAdminCustomersid.k10001")}
-          </h2>
-          {kycLoading ? (
-            <Spinner className="h-6 w-6" />
-          ) : kycData ? (
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground font-medium">
-                  {t("_authenticatedAdminCustomersid.k3")}
-                </span>
-                <StatusBadge status={kycData.status.toLowerCase()} label={kycData.status} />
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground font-medium">
-                  {t("_authenticatedAdminCustomersid.k4")}
-                </span>
-                <span>{kycData.documentType}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground font-medium">
-                  {t("_authenticatedAdminCustomersid.k5")}
-                </span>
-                <span>{fmtDateTime(kycData.createdAt)}</span>
-              </div>
-              {kycData.reviewedAt && (
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground font-medium">
-                    {t("_authenticatedAdminCustomersid.k6")}
-                  </span>
-                  <span>{fmtDateTime(kycData.reviewedAt)}</span>
-                </div>
-              )}
-              {kycData.rejectionReason && (
-                <div className="mt-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                  <p className="text-sm font-semibold text-destructive">
-                    {t("_authenticatedAdminCustomersid.k7")}
-                  </p>
-                  <p className="text-sm">{kycData.rejectionReason}</p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-muted/50 flex items-center justify-center">
-                <Shield className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <p className="text-muted-foreground">{t("_authenticatedAdminCustomersid.k8")}</p>
-              <StatusBadge status="secondary" label={t("_authenticatedAdminCustomersid.k13")} />
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Investment Requests Section */}
-      <div className="card-luxe p-6 mt-6">
-        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <FileText className="h-5 w-5 text-gold" />
-          {t("_authenticatedAdminCustomersid.k10003")}
-          {investmentRequests?.length || 0})
-        </h2>
-        {requestsLoading ? (
-          <Spinner className="h-6 w-6" />
-        ) : investmentRequests?.length ? (
-          <div className="space-y-3">
-            {investmentRequests.map((request: any) => (
-              <div
-                key={request.id}
-                className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
-              >
-                <div className="flex-1">
-                  <h3 className="font-semibold text-foreground mb-1">{request.projectName}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">{request.description}</p>
-                  <div className="flex gap-4 text-xs text-muted-foreground">
-                    <span>
-                      {t("_authenticatedAdminCustomersid.k10002")}
-                      {request.customerId}
-                    </span>
-                    <span>
-                      {t("_authenticatedAdminCustomersid.k10003")}
-                      {request.country}
-                    </span>
-                    <span>
-                      {t("_authenticatedAdminCustomersid.k10004")}
-                      {request.city}
-                    </span>
-                  </div>
-                </div>
-                <div className="text-start ms-4">
-                  <StatusBadge status={request.status.toLowerCase()} label={request.status} />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {fmtDateTime(request.createdAt)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <FileText className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
-            <p className="text-muted-foreground">{t("_authenticatedAdminCustomersid.k9")}</p>
-          </div>
-        )}
-      </div>
+        }
+      >
+        {renderPanel()}
+      </CustomerWorkspace>
     </PortalShell>
   );
 }

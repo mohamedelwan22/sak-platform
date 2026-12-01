@@ -10,6 +10,7 @@ import { PaymentAccountingService } from "../../payments/services/payment-accoun
 import { createNotificationIfPreferred } from "../../notifications/services/notification-preference.service.js";
 import { NotFoundError, ConflictError, AppError } from "../../../lib/errors.js";
 import phase04Routes from "./phase04-routes.js";
+import customerRoutes from "./customer-routes.js";
 
 const accountingService = new PaymentAccountingService(prisma);
 
@@ -1109,6 +1110,9 @@ router.get(
   },
 );
 
+// Customer workspace routes must be mounted before the legacy phase-04 aliases
+// so the audited customer-scoped handlers win over the old status endpoint.
+router.use("/customers", customerRoutes);
 router.use(phase04Routes);
 
 export default router;

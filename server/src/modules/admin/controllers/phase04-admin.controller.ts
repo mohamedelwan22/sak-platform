@@ -154,7 +154,7 @@ export class AdminPhase04Controller {
     try {
       const { status, kycStatus, page, limit } = req.query;
 
-      const where: any = { role: { name: "investor" } };
+      const where: any = { role: { name: "investor" }, deletedAt: null };
       if (status) where.status = status;
       if (kycStatus === "verified") {
         where.kycSubmissions = { some: { status: "approved" } };
@@ -177,8 +177,12 @@ export class AdminPhase04Controller {
             status: true,
             accountNumber: true,
             createdAt: true,
-            wallet: { select: { balance: true } },
-            kycSubmissions: { where: { status: "approved" }, take: 1 },
+            wallet: { select: { balance: true, frozenBalance: true, status: true } },
+            kycSubmissions: {
+              where: { status: "approved" },
+              take: 1,
+              select: { id: true, status: true, reviewedAt: true },
+            },
           },
           orderBy: { createdAt: "desc" },
         }),
@@ -205,15 +209,21 @@ export class AdminPhase04Controller {
   async updateCustomerStatus(req: Request, res: Response): Promise<void> {
     try {
       const id = String(req.params.id);
-      const { status } = req.body;
+      const { status, reason } = req.body;
 
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+      ) {
+        sendError(res, "Invalid customer ID", 422, "VALIDATION_ERROR");
+        return;
+      }
       if (!["active", "inactive", "suspended"].includes(status)) {
-        sendError(res, "Invalid status", 400, "VALIDATION_ERROR");
+        sendError(res, "Invalid status", 422, "VALIDATION_ERROR");
         return;
       }
 
-      const before = await prisma.user.findUnique({
-        where: { id },
+      const before = await prisma.user.findFirst({
+        where: { id, deletedAt: null, role: { name: "investor" } },
         select: { id: true, status: true },
       });
       if (!before) {
@@ -224,12 +234,24 @@ export class AdminPhase04Controller {
       const user = await prisma.user.update({
         where: { id },
         data: { status: status as any },
+        select: {
+          id: true,
+          accountNumber: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          status: true,
+          updatedAt: true,
+        },
       });
 
       await auditService.logFromRequest(req, {
         action: AuditActions.CUSTOMER_STATUS_UPDATED,
         entityType: "user",
         entityId: id,
+        oldValues: { status: before.status },
+        newValues: { status: user.status },
+        details: { reason: typeof reason === "string" ? reason.slice(0, 500) : null },
         success: true,
       });
 
