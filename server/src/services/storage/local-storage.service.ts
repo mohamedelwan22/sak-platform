@@ -28,6 +28,25 @@ export class LocalStorageService implements IStorageService {
     };
   }
 
+  async uploadBuffer(buffer: Buffer, subfolder: string, extension: string): Promise<UploadedFile> {
+    const dir = path.join(UPLOADS_DIR, subfolder);
+    await fs.mkdir(dir, { recursive: true });
+
+    const safeExt = extension.startsWith(".") ? extension : `.${extension}`;
+    const filename = `${crypto.randomUUID()}${safeExt}`;
+    const dest = path.join(dir, filename);
+
+    await fs.writeFile(dest, buffer);
+
+    return {
+      path: `${subfolder}/${filename}`,
+      filename,
+      originalName: filename,
+      mimetype: "",
+      size: buffer.byteLength,
+    };
+  }
+
   getFilePath(relativePath: string): string {
     return path.join(UPLOADS_DIR, relativePath);
   }

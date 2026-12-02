@@ -89,7 +89,7 @@ function ConvertPage() {
 
   const navigate = useNavigate();
   const mutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<{ data: { data: Record<string, unknown> } }> => {
       if (mode === "buy") {
         if (!landId) throw new Error(t("_authenticatedConvert.k15"));
         if (price == null || buyTotal <= 0) throw new Error(t("_authenticatedConvert.k16"));

@@ -143,7 +143,6 @@ export const profileApi = {
 
   profitDistributions: () => apiClient.get("/profit-distributions/my-payouts"),
   certificates: () => apiClient.get("/certificates"),
-  generateCertificate: (holdingId: string) => apiClient.post("/certificates", { holdingId }),
   downloadCertificate: (id: string) =>
     apiClient.get(`/certificates/${id}/download`, { responseType: "blob" }),
 };

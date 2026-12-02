@@ -145,6 +145,18 @@ export const AuditActions = {
   IMPERSONATION_REVOKED: "admin.impersonation_revoked",
   IMPERSONATION_DENIED: "admin.impersonation_denied",
 
+  // Certificates (ownership + assignment)
+  CERTIFICATE_ISSUED: "certificate.issued",
+  CERTIFICATE_UPLOADED: "certificate.uploaded",
+  CERTIFICATE_VIEWED: "certificate.viewed",
+  CERTIFICATE_DOWNLOADED: "certificate.downloaded",
+  CERTIFICATE_STATUS_CHANGED: "certificate.status_changed",
+  CERTIFICATE_ACCESS_DENIED: "certificate.access_denied",
+  CERTIFICATE_TRANSFER_INITIATED: "certificate.transfer_initiated",
+  CERTIFICATE_TRANSFER_COMPLETED: "certificate.transfer_completed",
+  CERTIFICATE_TRANSFER_FAILED: "certificate.transfer_failed",
+  CERTIFICATE_ASSIGNMENT_UPLOADED: "certificate.assignment_uploaded",
+
   // System
   SYSTEM_AUDIT_VIEWED: "system.audit_viewed",
 

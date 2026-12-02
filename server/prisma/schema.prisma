@@ -88,6 +88,10 @@ model User {
   profitDistributions               ProfitDistribution[]
   profitPayouts                     ProfitPayout[]
   certificates                      Certificate[]
+  issuedCertificates                Certificate[]             @relation("CertificateIssuer")
+  ownershipTransfersAsPrevious      OwnershipTransfer[]      @relation("OwnershipTransferPreviousOwner")
+  ownershipTransfersAsNew           OwnershipTransfer[]      @relation("OwnershipTransferNewOwner")
+  ownershipTransfersAdministered    OwnershipTransfer[]      @relation("OwnershipTransferAdmin")
   city                              City?                     @relation(fields: [cityId], references: [id])
   country                           Country?                  @relation(fields: [countryId], references: [id])
   role                              Role                      @relation(fields: [roleId], references: [id])
@@ -583,6 +587,7 @@ model Land {
   bookingRequests     BookingRequest[]     @relation("LandBookings")
   fieldValues         AssetFieldValue[]    @relation("LandFieldValues")
   investmentRequests  InvestmentRequest[]  @relation("LandInvestments")
+  ownershipTransfers  OwnershipTransfer[]  @relation("OwnershipTransferLand")
   assetTypeRef        AssetType?           @relation("AssetTypeLands", fields: [assetTypeId], references: [id], onDelete: SetNull)
 
   @@index([projectId])
@@ -609,6 +614,8 @@ model Holding {
   user                   User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   profitPayouts          ProfitPayout[]
   certificates           Certificate[]
+  ownershipTransfersOut  OwnershipTransfer[]    @relation("OwnershipTransferSourceHolding")
+  ownershipTransfersIn   OwnershipTransfer[]    @relation("OwnershipTransferResultingHolding")
   transactions           Transaction[]
   orders                 Order[]
   commissions            AffiliateCommission[]
@@ -991,18 +998,88 @@ model ProfitPayout {
 }
 
 model Certificate {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @map("user_id") @db.Uuid
-  holdingId   String   @map("holding_id") @db.Uuid
-  filePath    String   @map("file_path")
-  generatedAt DateTime @default(now()) @map("generated_at")
-  createdAt   DateTime @default(now()) @map("created_at")
-  user        User     @relation(fields: [userId], references: [id])
-  holding     Holding  @relation(fields: [holdingId], references: [id])
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  holdingId             String    @map("holding_id") @db.Uuid
+  filePath              String    @map("file_path")
+  generatedAt           DateTime  @default(now()) @map("generated_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  /// ownership | assignment
+  type                  String    @default("ownership") @db.VarChar(30)
+  /// draft | active | transferred | superseded | revoked | archived
+  status                String    @default("active") @db.VarChar(30)
+  certificateNumber     String?   @unique @map("certificate_number") @db.VarChar(60)
+  issuedAt              DateTime? @map("issued_at")
+  issuedBy              String?   @map("issued_by") @db.Uuid
+  originalCertificateId String?   @map("original_certificate_id") @db.Uuid
+  version               Int       @default(1)
+  mimeType              String?   @map("mime_type") @db.VarChar(100)
+  sizeBytes             Int?      @map("size_bytes")
+  sha256                String?   @db.VarChar(64)
+  originalName          String?   @map("original_name") @db.VarChar(255)
+  metadata              Json?
+  notes                 String?
+  deletedAt             DateTime? @map("deleted_at")
+  user                  User      @relation(fields: [userId], references: [id])
+  holding               Holding   @relation(fields: [holdingId], references: [id])
+  issuer                User?     @relation("CertificateIssuer", fields: [issuedBy], references: [id])
+  originalCertificate   Certificate?      @relation("CertificateVersions", fields: [originalCertificateId], references: [id])
+  derivedCertificates   Certificate[]     @relation("CertificateVersions")
+  transferAsOriginal    OwnershipTransfer[] @relation("TransferOriginalCertificate")
+  transferAsAssignment  OwnershipTransfer?  @relation("TransferAssignmentCertificate")
 
   @@index([userId])
   @@index([holdingId])
+  @@index([userId, status, type])
+  @@index([holdingId, status])
+  @@index([type, status])
+  @@index([issuedAt])
+  @@index([issuedBy])
+  @@index([originalCertificateId])
   @@map("certificates")
+}
+
+/// Immutable record of an ownership transfer (full or partial) between two
+/// registered investors. Certificates are never physically deleted; the source
+/// ownership certificate is marked `transferred`/`superseded` and an assignment
+/// certificate is linked here.
+model OwnershipTransfer {
+  id                      String    @id @default(uuid()) @db.Uuid
+  originalCertificateId   String    @map("original_certificate_id") @db.Uuid
+  assignmentCertificateId String?   @unique @map("assignment_certificate_id") @db.Uuid
+  previousOwnerId         String    @map("previous_owner_id") @db.Uuid
+  newOwnerId              String    @map("new_owner_id") @db.Uuid
+  sourceHoldingId         String    @map("source_holding_id") @db.Uuid
+  resultingHoldingId      String?   @map("resulting_holding_id") @db.Uuid
+  landId                  String    @map("land_id") @db.Uuid
+  /// full | partial
+  transferType            String    @map("transfer_type") @db.VarChar(20)
+  transferredQuantity     Decimal   @map("transferred_quantity") @db.Decimal(20, 4)
+  remainingQuantity       Decimal   @default(0) @map("remaining_quantity") @db.Decimal(20, 4)
+  transferDate            DateTime  @default(now()) @map("transfer_date")
+  adminId                 String    @map("admin_id") @db.Uuid
+  reference               String?   @db.VarChar(120)
+  notes                   String?
+  idempotencyKey          String    @unique @map("idempotency_key") @db.VarChar(120)
+  createdAt               DateTime  @default(now()) @map("created_at")
+  originalCertificate     Certificate @relation("TransferOriginalCertificate", fields: [originalCertificateId], references: [id])
+  assignmentCertificate   Certificate? @relation("TransferAssignmentCertificate", fields: [assignmentCertificateId], references: [id])
+  previousOwner           User        @relation("OwnershipTransferPreviousOwner", fields: [previousOwnerId], references: [id])
+  newOwner                User        @relation("OwnershipTransferNewOwner", fields: [newOwnerId], references: [id])
+  sourceHolding           Holding     @relation("OwnershipTransferSourceHolding", fields: [sourceHoldingId], references: [id])
+  resultingHolding        Holding?    @relation("OwnershipTransferResultingHolding", fields: [resultingHoldingId], references: [id])
+  land                    Land        @relation("OwnershipTransferLand", fields: [landId], references: [id])
+  admin                   User        @relation("OwnershipTransferAdmin", fields: [adminId], references: [id])
+
+  @@index([previousOwnerId])
+  @@index([newOwnerId])
+  @@index([sourceHoldingId])
+  @@index([resultingHoldingId])
+  @@index([originalCertificateId])
+  @@index([landId])
+  @@index([transferDate])
+  @@map("ownership_transfers")
 }
 
 // ─────────────────────────────────────────────

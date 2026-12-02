@@ -74,3 +74,8 @@ roadmap/*.md
 
 # Whole project documentation
 whole-project/
+# Local environment files
+/server.env
+/server/.env
+/server/.env.production
+

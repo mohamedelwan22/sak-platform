@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { PortalShell } from "@/components/PortalShell";
+import { AdminPortalShell } from "@/components/AdminPortalShell";
 import { AuthLoading } from "@/components/auth/AuthLoading";
 import { useAuth } from "@/hooks/useAuth";
 import { t } from "@/i18n";
@@ -13,19 +13,19 @@ function AdminLayout() {
 
   if (!isInitialized || isLoading) {
     return (
-      <PortalShell title={t("_authenticatedAdminRoute.k1")}>
+      <AdminPortalShell title={t("_authenticatedAdminRoute.k1")}>
         <AuthLoading />
-      </PortalShell>
+      </AdminPortalShell>
     );
   }
 
   if (!user || (user.role !== "super_admin" && user.role !== "admin")) {
     return (
-      <PortalShell title={t("_authenticatedAdminRoute.k2")}>
+      <AdminPortalShell title={t("_authenticatedAdminRoute.k2")}>
         <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-5 py-4 text-sm font-semibold text-destructive">
           {t("_authenticatedAdminRoute.k10000")}
         </p>
-      </PortalShell>
+      </AdminPortalShell>
     );
   }
 

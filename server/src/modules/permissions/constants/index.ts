@@ -151,6 +151,11 @@ export const Permissions = {
   // Certificates
   CERTIFICATES_READ: "certificates.read",
   CERTIFICATES_CREATE: "certificates.create",
+  CERTIFICATES_UPLOAD: "certificates.upload",
+  CERTIFICATES_MANAGE: "certificates.manage",
+  CERTIFICATES_TRANSFER: "certificates.transfer",
+  CERTIFICATES_ASSIGN: "certificates.assign",
+  CERTIFICATES_DOWNLOAD: "certificates.download",
 
   // Brokers & Partners
   BROKERS_READ: "brokers.read",
@@ -656,9 +661,39 @@ export const ALL_PERMISSIONS: Array<{
   },
   {
     name: Permissions.CERTIFICATES_CREATE,
-    description: "Generate certificates",
+    description: "Generate certificates (administrators only)",
     resource: Resources.PORTFOLIO,
     action: Actions.WRITE,
+  },
+  {
+    name: Permissions.CERTIFICATES_UPLOAD,
+    description: "Upload ownership certificates",
+    resource: Resources.PORTFOLIO,
+    action: Actions.WRITE,
+  },
+  {
+    name: Permissions.CERTIFICATES_MANAGE,
+    description: "Manage certificate lifecycle and status",
+    resource: Resources.PORTFOLIO,
+    action: Actions.MANAGE,
+  },
+  {
+    name: Permissions.CERTIFICATES_TRANSFER,
+    description: "Perform full and partial ownership transfers",
+    resource: Resources.PORTFOLIO,
+    action: Actions.WRITE,
+  },
+  {
+    name: Permissions.CERTIFICATES_ASSIGN,
+    description: "Upload assignment (waiver) certificates",
+    resource: Resources.PORTFOLIO,
+    action: Actions.WRITE,
+  },
+  {
+    name: Permissions.CERTIFICATES_DOWNLOAD,
+    description: "Download own active certificate documents",
+    resource: Resources.PORTFOLIO,
+    action: Actions.READ,
   },
 
   // Brokers & Partners
@@ -909,6 +944,11 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, PermissionName[]> = {
     Permissions.PROFIT_DISTRIBUTIONS_READ,
     Permissions.PROFIT_DISTRIBUTIONS_CREATE,
     Permissions.CERTIFICATES_READ,
+    Permissions.CERTIFICATES_UPLOAD,
+    Permissions.CERTIFICATES_MANAGE,
+    Permissions.CERTIFICATES_TRANSFER,
+    Permissions.CERTIFICATES_ASSIGN,
+    Permissions.CERTIFICATES_DOWNLOAD,
     Permissions.BROKERS_READ,
     Permissions.BROKERS_CREATE,
     Permissions.BROKERS_UPDATE,
@@ -953,7 +993,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, PermissionName[]> = {
     Permissions.PAYMENTS_CREATE,
     Permissions.PROFIT_DISTRIBUTIONS_READ,
     Permissions.CERTIFICATES_READ,
-    Permissions.CERTIFICATES_CREATE,
+    Permissions.CERTIFICATES_DOWNLOAD,
     Permissions.BROKERS_READ,
     Permissions.BROKERS_CREATE,
     Permissions.BROKERS_UPDATE,

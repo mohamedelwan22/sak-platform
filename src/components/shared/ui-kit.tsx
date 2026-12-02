@@ -43,6 +43,11 @@ const statusConfig: Record<string, { i18n: string; cls: string }> = {
   read: { i18n: "status.delivery_read", cls: "bg-info/15 text-info" },
   // Account state
   inactive: { i18n: "status.inactive", cls: "bg-muted text-muted-foreground" },
+  // Certificate lifecycle
+  transferred: { i18n: "status.transferred", cls: "bg-info/15 text-info" },
+  superseded: { i18n: "status.superseded", cls: "bg-muted text-muted-foreground" },
+  revoked: { i18n: "status.revoked", cls: "bg-destructive/15 text-destructive" },
+  archived: { i18n: "status.archived", cls: "bg-muted text-muted-foreground" },
   // Land / project risk levels
   none: { i18n: "status.risk_none", cls: "bg-muted text-muted-foreground" },
   low: { i18n: "status.risk_low", cls: "bg-success/15 text-success" },

@@ -17,6 +17,11 @@ export interface UploadedFile {
 
 export interface IStorageService {
   upload(file: MulterFile, subfolder: string): Promise<UploadedFile>;
+  /**
+   * Stores a raw buffer under a server-chosen, random filename. The extension
+   * must come from content inspection, never from a browser-supplied filename.
+   */
+  uploadBuffer(buffer: Buffer, subfolder: string, extension: string): Promise<UploadedFile>;
   getFilePath(relativePath: string): string;
   delete(relativePath: string): Promise<void>;
 }

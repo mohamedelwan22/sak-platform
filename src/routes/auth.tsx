@@ -37,7 +37,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (location.pathname === "/auth" && isInitialized && !isLoading && isAuthenticated) {
-      navigate({ to: user?.broker ? "/broker" : "/dashboard", replace: true });
+      const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+      navigate({ to: isAdmin ? "/admin" : user?.broker ? "/broker" : "/dashboard", replace: true });
     }
   }, [location.pathname, isInitialized, isLoading, isAuthenticated, user, navigate]);
 
@@ -78,7 +79,10 @@ function AuthPage() {
             <Logo />
           </div>
           <div className="mb-4 flex justify-end">
-            <div className="flex items-center gap-1.5"><ThemeToggle /><LanguageSwitcher /></div>
+            <div className="flex items-center gap-1.5">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
           </div>
           <div className="mb-8 flex rounded-xl bg-secondary p-1">
             {(["login", "register"] as const).map((m) => (

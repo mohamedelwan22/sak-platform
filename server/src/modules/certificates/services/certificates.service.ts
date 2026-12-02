@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { NotFoundError, ConflictError } from "../../../lib/errors.js";
 import type { CertificateRepository } from "../repositories/certificates.repository.js";
+import { CERTIFICATE_DOWNLOADABLE_STATUSES } from "../constants/index.js";
 import type {
   CertificateData,
   CertificateFilters,
@@ -21,8 +22,12 @@ const CERTIFICATES_DIR = path.join(UPLOADS_DIR, "certificates");
 const LOGO_PATH = path.resolve(process.cwd(), "..", "public", "logo.jpg");
 
 async function getLogoDataUri(): Promise<string> {
-  const buf = await fs.readFile(LOGO_PATH);
-  return `data:image/jpeg;base64,${buf.toString("base64")}`;
+  try {
+    const buf = await fs.readFile(LOGO_PATH);
+    return `data:image/jpeg;base64,${buf.toString("base64")}`;
+  } catch {
+    return "";
+  }
 }
 
 const CHROME_PATHS = [
@@ -68,13 +73,25 @@ export class CertificateService {
   constructor(private readonly certificateRepository: CertificateRepository) {}
 
   async findAll(filters: CertificateFilters): Promise<PaginatedCertificates> {
-    return this.certificateRepository.findAll(filters);
+    const result = await this.certificateRepository.findAll(filters);
+    return {
+      ...result,
+      data: result.data.map((certificate) =>
+        this.withDownloadPolicy(certificate, filters.userId, false),
+      ),
+    };
   }
 
-  async findById(id: string): Promise<CertificateWithHolding> {
+  async findByIdForUser(id: string, userId: string): Promise<CertificateWithHolding> {
+    const certificate = await this.certificateRepository.findByIdForUser(id, userId);
+    if (!certificate) throw new NotFoundError("Certificate not found");
+    return this.withDownloadPolicy(certificate, userId, false);
+  }
+
+  async findByIdForAdmin(id: string): Promise<CertificateWithHolding> {
     const certificate = await this.certificateRepository.findById(id);
     if (!certificate) throw new NotFoundError("Certificate not found");
-    return certificate;
+    return this.withDownloadPolicy(certificate, undefined, true);
   }
 
   async findByUserIdAndHoldingId(
@@ -82,6 +99,37 @@ export class CertificateService {
     holdingId: string,
   ): Promise<CertificateData | null> {
     return this.certificateRepository.findByUserIdAndHoldingId(userId, holdingId);
+  }
+
+  async countForUser(userId: string): Promise<number> {
+    return this.certificateRepository.countForUser(userId);
+  }
+
+  /**
+   * Only the owner of an active certificate (or staff) may read the document.
+   * A transferred certificate keeps its metadata but its file becomes
+   * unreachable for the previous owner, enforced here and re-checked by every
+   * controller that streams bytes.
+   */
+  assertCanReadDocument(
+    certificate: CertificateWithHolding,
+    requesterId: string,
+    isAdmin: boolean,
+  ): void {
+    if (isAdmin) return;
+    if (certificate.userId !== requesterId) throw new NotFoundError("Certificate not found");
+    if (!CERTIFICATE_DOWNLOADABLE_STATUSES.includes(certificate.status)) {
+      throw new NotFoundError("Certificate document is no longer available");
+    }
+  }
+
+  /** Resolves a stored certificate path and refuses to escape the bucket. */
+  getFilePath(relativePath: string): string {
+    const resolved = path.resolve(UPLOADS_DIR, relativePath);
+    if (resolved !== CERTIFICATES_DIR && !resolved.startsWith(`${CERTIFICATES_DIR}${path.sep}`)) {
+      throw new NotFoundError("Certificate file not found");
+    }
+    return resolved;
   }
 
   async generate(
@@ -115,20 +163,20 @@ export class CertificateService {
     await fs.writeFile(filePath, pdfBytes);
 
     const relativePath = `certificates/${filename}`;
+    const sha256 = crypto.createHash("sha256").update(pdfBytes).digest("hex");
 
     return this.certificateRepository.create({
       userId,
       holdingId,
       filePath: relativePath,
+      type: "ownership",
+      status: "active",
+      issuedAt: new Date(),
+      mimeType: "application/pdf",
+      sizeBytes: pdfBytes.byteLength,
+      sha256,
+      originalName: filename,
     });
-  }
-
-  async count(): Promise<number> {
-    return this.certificateRepository.count();
-  }
-
-  getFilePath(relativePath: string): string {
-    return path.join(UPLOADS_DIR, relativePath);
   }
 
   async shutdown(): Promise<void> {
@@ -136,6 +184,18 @@ export class CertificateService {
       await browserInstance.close();
       browserInstance = null;
     }
+  }
+
+  private withDownloadPolicy(
+    certificate: CertificateWithHolding,
+    requesterId: string | undefined,
+    isAdmin: boolean,
+  ): CertificateWithHolding {
+    if (isAdmin) return { ...certificate, canDownload: true };
+    const canDownload =
+      certificate.userId === requesterId &&
+      CERTIFICATE_DOWNLOADABLE_STATUSES.includes(certificate.status);
+    return { ...certificate, canDownload };
   }
 
   private async generatePdf(
@@ -155,36 +215,43 @@ export class CertificateService {
   ): Promise<Buffer> {
     const certNumber = `CERT-${Date.now().toString(36).toUpperCase()}`;
 
-    // Data validation to prevent undefined, null, or NaN values
-    const finalCertNumber = certNumber || "-";
+    // Every value interpolated into the HTML is escaped: names and land titles
+    // are user/administrator controlled and must never become markup.
+    const finalCertNumber = escapeHtml(certNumber);
 
     const investorName =
-      [userData?.firstName, userData?.lastName]
-        .filter(Boolean)
-        .map((s) => s.trim())
-        .join(" ")
-        .trim() || "-";
+      escapeHtml(
+        [userData?.firstName, userData?.lastName]
+          .filter(Boolean)
+          .map((s) => s.trim())
+          .join(" ")
+          .trim() || "-",
+      ) || "-";
 
-    const landNameAr = holdingData?.land?.titleAr || "-";
-    const landNameEn = holdingData?.land?.titleEn || "-";
+    const landNameAr = escapeHtml(holdingData?.land?.titleAr || "-");
+    const landNameEn = escapeHtml(holdingData?.land?.titleEn || "-");
     const assetLabel = await resolveAssetLabel("en", holdingData?.land?.assetType);
     const assetLabelEn = escapeHtml(localizedAssetLabel("en", assetLabel));
     const assetLabelAr = escapeHtml(localizedAssetLabel("ar", assetLabel));
 
     const locationCity = holdingData?.land?.city?.trim() || "";
     const locationCountry = holdingData?.land?.country?.trim() || "";
-    const location = [locationCity, locationCountry].filter(Boolean).join(", ") || "-";
+    const location = escapeHtml(
+      [locationCity, locationCountry].filter(Boolean).join(", ") || "-",
+    );
 
     const sakOwnedVal = holdingData?.sakOwned;
     const sakOwnedStr =
       sakOwnedVal !== undefined && sakOwnedVal !== null && !isNaN(Number(sakOwnedVal))
-        ? `${Number(sakOwnedVal).toLocaleString("en-US")} SAK`
+        ? escapeHtml(`${Number(sakOwnedVal).toLocaleString("en-US")} SAK`)
         : "-";
 
     const pricePerSakVal = holdingData?.purchasePricePerSakUsd;
     const pricePerSakStr =
       pricePerSakVal !== undefined && pricePerSakVal !== null && !isNaN(Number(pricePerSakVal))
-        ? `$${Number(pricePerSakVal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        ? escapeHtml(
+            `$${Number(pricePerSakVal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          )
         : "-";
 
     let totalInvestmentStr = "-";
@@ -197,7 +264,9 @@ export class CertificateService {
       !isNaN(Number(pricePerSakVal))
     ) {
       const totalInvestment = Number(sakOwnedVal) * Number(pricePerSakVal);
-      totalInvestmentStr = `$${totalInvestment.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      totalInvestmentStr = escapeHtml(
+        `$${totalInvestment.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      );
     }
 
     const purchaseDateVal = holdingData?.purchaseDate;
@@ -218,8 +287,12 @@ export class CertificateService {
         });
       }
     }
+    purchaseDateStr = escapeHtml(purchaseDateStr);
 
     const logoDataUri = await getLogoDataUri();
+    const logoMarkup = logoDataUri
+      ? `<img src="${logoDataUri}" alt="SAK100" style="height: 48px; width: auto;" />`
+      : "";
 
     const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -238,8 +311,6 @@ export class CertificateService {
     padding: 0;
     overflow: hidden;
   }
-  
-  /* Luxury gold outer frame */
   .cert-border {
     position: absolute;
     top: 20px; left: 20px; right: 20px; bottom: 16px;
@@ -248,7 +319,6 @@ export class CertificateService {
     display: flex;
     flex-direction: column;
   }
-
   .header {
     background: #0A0E1A;
     color: #FFFFFF;
@@ -261,11 +331,7 @@ export class CertificateService {
     justify-content: center;
     gap: 6px;
   }
-  
-  .logo-box {
-    margin-bottom: 2px;
-  }
-  
+  .logo-box { margin-bottom: 2px; }
   .header-en {
     font-family: 'Marcellus', 'Times New Roman', serif;
     font-size: 25px;
@@ -273,7 +339,6 @@ export class CertificateService {
     letter-spacing: 2px;
     color: #C9A84C;
   }
-  
   .header-ar {
     font-family: 'Noto Sans Arabic', sans-serif;
     font-size: 18px;
@@ -281,12 +346,7 @@ export class CertificateService {
     color: #FFFFFF;
     letter-spacing: 0.5px;
   }
-
-  .cert-badge-container {
-    display: flex;
-    justify-content: center;
-    margin-top: 18px;
-  }
+  .cert-badge-container { display: flex; justify-content: center; margin-top: 18px; }
   .cert-badge {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
@@ -306,37 +366,16 @@ export class CertificateService {
     font-family: 'Courier New', Courier, monospace;
     letter-spacing: 0.5px;
   }
-
   .gold-line {
     height: 1px;
     background: linear-gradient(90deg, transparent, #C9A84C, transparent);
     margin: 14px auto;
     width: 70%;
   }
-
-  .content {
-    padding: 12px 40px 0 40px;
-  }
-
-  /* Grid Field Row styling */
-  .field-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  
-  .field-col-en {
-    width: 46%;
-    text-align: left;
-    direction: ltr;
-  }
-  
-  .field-col-ar {
-    width: 46%;
-    text-align: right;
-    direction: rtl;
-  }
-  
+  .content { padding: 12px 40px 0 40px; }
+  .field-row { display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .field-col-en { width: 46%; text-align: left; direction: ltr; }
+  .field-col-ar { width: 46%; text-align: right; direction: rtl; }
   .field-label-en {
     font-family: 'Marcellus', serif;
     font-size: 11px;
@@ -344,14 +383,12 @@ export class CertificateService {
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  
   .field-label-ar {
     font-family: 'Noto Sans Arabic', sans-serif;
     font-size: 11px;
     color: #64748B;
     font-weight: 500;
   }
-  
   .field-value-en {
     font-family: 'Marcellus', 'Segoe UI', sans-serif;
     font-size: 17px;
@@ -359,7 +396,6 @@ export class CertificateService {
     color: #0A0E1A;
     margin-top: 3px;
   }
-  
   .field-value-ar {
     font-family: 'Noto Sans Arabic', sans-serif;
     font-size: 17px;
@@ -367,8 +403,6 @@ export class CertificateService {
     color: #0A0E1A;
     margin-top: 3px;
   }
-
-  /* Improved Information Table */
   .details-table {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
@@ -377,7 +411,6 @@ export class CertificateService {
     margin-bottom: 0;
     overflow: hidden;
   }
-  
   .table-row {
     display: flex;
     justify-content: space-between;
@@ -386,23 +419,9 @@ export class CertificateService {
     padding: 0 20px;
     border-bottom: 1px solid #E2E8F0;
   }
-  
-  .table-row:last-child {
-    border-bottom: none;
-  }
-  
-  .table-cell-en {
-    width: 46%;
-    display: flex;
-    direction: ltr;
-  }
-  
-  .table-cell-ar {
-    width: 46%;
-    display: flex;
-    direction: rtl;
-  }
-  
+  .table-row:last-child { border-bottom: none; }
+  .table-cell-en { width: 46%; display: flex; direction: ltr; }
+  .table-cell-ar { width: 46%; display: flex; direction: rtl; }
   .table-label-en {
     width: 50%;
     font-family: 'Marcellus', serif;
@@ -411,7 +430,6 @@ export class CertificateService {
     text-transform: uppercase;
     text-align: left;
   }
-  
   .table-value-en {
     width: 50%;
     font-family: 'Marcellus', 'Segoe UI', sans-serif;
@@ -420,7 +438,6 @@ export class CertificateService {
     font-weight: 600;
     text-align: left;
   }
-  
   .table-value-ar {
     width: 50%;
     font-family: 'Noto Sans Arabic', sans-serif;
@@ -429,7 +446,6 @@ export class CertificateService {
     font-weight: 600;
     text-align: right;
   }
-  
   .table-label-ar {
     width: 50%;
     font-family: 'Noto Sans Arabic', sans-serif;
@@ -438,19 +454,8 @@ export class CertificateService {
     font-weight: 500;
     text-align: right;
   }
-
-  .footer {
-    margin-top: auto;
-    padding: 0 40px 18px 40px;
-    text-align: center;
-  }
-  
-  .footer-line {
-    height: 1px;
-    background: #E2E8F0;
-    margin-bottom: 6px;
-  }
-  
+  .footer { margin-top: auto; padding: 0 40px 18px 40px; text-align: center; }
+  .footer-line { height: 1px; background: #E2E8F0; margin-bottom: 6px; }
   .footer-en {
     font-family: 'Marcellus', serif;
     font-size: 11px;
@@ -458,14 +463,12 @@ export class CertificateService {
     margin-bottom: 3px;
     direction: ltr;
   }
-  
   .footer-ar {
     font-family: 'Noto Sans Arabic', sans-serif;
     font-size: 11px;
     color: #64748B;
     margin-bottom: 4px;
   }
-  
   .footer-brand {
     font-family: 'Marcellus', serif;
     font-size: 10px;
@@ -479,13 +482,10 @@ export class CertificateService {
 <body>
   <div class="cert-border">
     <div class="header">
-      <div class="logo-box">
-        <img src="${logoDataUri}" alt="SAK100" style="height: 48px; width: auto;" />
-      </div>
+      <div class="logo-box">${logoMarkup}</div>
       <div class="header-en">SAK100 INVESTMENT CERTIFICATE</div>
       <div class="header-ar">شهادة استثمار ساك ١٠٠</div>
     </div>
-    
     <div class="cert-badge-container">
       <div class="cert-badge">
         <span>Certificate No:</span>
@@ -493,11 +493,8 @@ export class CertificateService {
         <span>/ رقم الشهادة</span>
       </div>
     </div>
-    
     <div class="gold-line"></div>
-    
     <div class="content">
-      <!-- Field: Investor Name -->
       <div class="field-row">
         <div class="field-col-en">
           <span class="field-label-en">Investor Name</span>
@@ -508,8 +505,6 @@ export class CertificateService {
           <div class="field-value-ar">${investorName}</div>
         </div>
       </div>
-      
-      <!-- Field: Land Property -->
       <div class="field-row">
         <div class="field-col-en">
           <span class="field-label-en">Land Property</span>
@@ -520,8 +515,6 @@ export class CertificateService {
           <div class="field-value-ar">${landNameAr}</div>
         </div>
       </div>
-      
-      <!-- Field: Asset Category (display only) -->
       <div class="field-row">
         <div class="field-col-en">
           <span class="field-label-en">Asset Category</span>
@@ -532,8 +525,6 @@ export class CertificateService {
           <div class="field-value-ar">${assetLabelAr}</div>
         </div>
       </div>
-
-      <!-- Field: Location -->
       <div class="field-row">
         <div class="field-col-en">
           <span class="field-label-en">Location</span>
@@ -544,10 +535,7 @@ export class CertificateService {
           <div class="field-value-ar">${location}</div>
         </div>
       </div>
-
-      <!-- Information Table -->
       <div class="details-table">
-        <!-- Row: SAK Owned -->
         <div class="table-row">
           <div class="table-cell-en">
             <span class="table-label-en">SAK Owned</span>
@@ -558,8 +546,6 @@ export class CertificateService {
             <span class="table-label-ar">الساك المملوك</span>
           </div>
         </div>
-        
-        <!-- Row: Price per SAK -->
         <div class="table-row">
           <div class="table-cell-en">
             <span class="table-label-en">Price per SAK</span>
@@ -570,8 +556,6 @@ export class CertificateService {
             <span class="table-label-ar">سعر الساك</span>
           </div>
         </div>
-        
-        <!-- Row: Total Investment -->
         <div class="table-row">
           <div class="table-cell-en">
             <span class="table-label-en">Total Investment</span>
@@ -582,8 +566,6 @@ export class CertificateService {
             <span class="table-label-ar">الاستثمار الكلي</span>
           </div>
         </div>
-        
-        <!-- Row: Purchase Date -->
         <div class="table-row">
           <div class="table-cell-en">
             <span class="table-label-en">Purchase Date</span>
@@ -596,7 +578,6 @@ export class CertificateService {
         </div>
       </div>
     </div>
-    
     <div class="footer">
       <div class="footer-line"></div>
       <div class="footer-en">This certificate confirms your fractional ownership of the above property.</div>

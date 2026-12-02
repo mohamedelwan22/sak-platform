@@ -11,10 +11,16 @@ import { createNotificationIfPreferred } from "../../notifications/services/noti
 import { NotFoundError, ConflictError, AppError } from "../../../lib/errors.js";
 import phase04Routes from "./phase04-routes.js";
 import customerRoutes from "./customer-routes.js";
+import certificateRoutes from "./certificates-routes.js";
 
 const accountingService = new PaymentAccountingService(prisma);
 
 const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
+
+/** True only for paths strictly inside the uploads directory. */
+function isInsideUploads(resolved: string): boolean {
+  return resolved === UPLOADS_DIR || resolved.startsWith(`${UPLOADS_DIR}${path.sep}`);
+}
 
 function mapKyc(row: Record<string, unknown>) {
   const user = row.user as Record<string, string> | null;
@@ -95,7 +101,7 @@ router.post(
       const sanitizedBucket = ALLOWED_BUCKETS.includes(bucket) ? bucket : (bucket ?? "");
       const fullPath = path.join(UPLOADS_DIR, sanitizedBucket, filePath);
       const resolved = path.resolve(fullPath);
-      if (!resolved.startsWith(UPLOADS_DIR)) {
+      if (!isInsideUploads(resolved)) {
         sendNotFound(res, "File not found");
         return;
       }
@@ -139,14 +145,14 @@ router.get("/files/:bucket/{*filePath}", authenticate, (req, res) => {
       : String(filePathParam ?? "");
     let fullPath = path.join(UPLOADS_DIR, bucket, filePath);
     let resolved = path.resolve(fullPath);
-    if (!resolved.startsWith(UPLOADS_DIR)) {
+    if (!isInsideUploads(resolved)) {
       sendNotFound(res, "File not found");
       return;
     }
     if (!fs.existsSync(resolved) && filePath.startsWith(`${bucket}/`)) {
       fullPath = path.join(UPLOADS_DIR, filePath);
       resolved = path.resolve(fullPath);
-      if (!resolved.startsWith(UPLOADS_DIR)) {
+      if (!isInsideUploads(resolved)) {
         sendNotFound(res, "File not found");
         return;
       }
@@ -156,9 +162,12 @@ router.get("/files/:bucket/{*filePath}", authenticate, (req, res) => {
       return;
     }
     const stat = fs.statSync(resolved);
+    const fileName = path.basename(resolved).replace(/["\\\r\n]/g, "");
     res.setHeader("Content-Type", getMimeType(resolved));
     res.setHeader("Content-Length", stat.size);
-    res.setHeader("Content-Disposition", `inline; filename="${path.basename(resolved)}"`);
+    res.setHeader("Content-Disposition", `inline; filename="${fileName}"`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, no-store");
     fs.createReadStream(resolved).pipe(res);
   } catch {
     sendError(res, "Failed to serve file");
@@ -1112,6 +1121,7 @@ router.get(
 
 // Customer workspace routes must be mounted before the legacy phase-04 aliases
 // so the audited customer-scoped handlers win over the old status endpoint.
+router.use("/certificates", certificateRoutes);
 router.use("/customers", customerRoutes);
 router.use(phase04Routes);
 

@@ -1,156 +1,153 @@
+import fs from "node:fs/promises";
 import type { Request, Response } from "express";
-import {
-  sendSuccess,
-  sendNotFound,
-  sendError,
-  sendConflict,
-} from "../../../common/responses/index.js";
-import { NotFoundError, ConflictError } from "../../../lib/errors.js";
+import { sendSuccess } from "../../../common/responses/index.js";
 import type { AuthenticatedUser } from "../../auth/types/index.js";
+import { auditService } from "../../audit/controllers/audit.controller.js";
+import { AuditActions } from "../../audit/constants/index.js";
 import { CertificateService } from "../services/certificates.service.js";
 import { CertificateRepository } from "../repositories/certificates.repository.js";
-import { prisma } from "../../../lib/prisma.js";
+import type { CertificateWithHolding } from "../types/index.js";
 
 const certificateRepository = new CertificateRepository();
 const certificateService = new CertificateService(certificateRepository);
 
+function getUser(req: Request): AuthenticatedUser {
+  return (req as unknown as Record<string, unknown>).user as AuthenticatedUser;
+}
+
+function isStaff(user: AuthenticatedUser): boolean {
+  return user.role === "admin" || user.role === "super_admin";
+}
+
+/**
+ * Builds a safe, header-injection-free download name. The stored certificate
+ * number is admin-controlled but still stripped to an ASCII-safe slug.
+ */
+function safeDownloadName(certificate: CertificateWithHolding): string {
+  const base = (certificate.certificateNumber ?? certificate.id)
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  return `certificate-${base || certificate.id}.pdf`;
+}
+
+async function streamCertificate(
+  res: Response,
+  certificate: CertificateWithHolding,
+  disposition: "attachment" | "inline",
+): Promise<void> {
+  const filePath = certificateService.getFilePath(certificate.filePath);
+  const buffer = await fs.readFile(filePath);
+
+  res.setHeader("Content-Type", certificate.mimeType ?? "application/pdf");
+  res.setHeader("Content-Length", buffer.byteLength);
+  res.setHeader(
+    "Content-Disposition",
+    `${disposition}; filename="${safeDownloadName(certificate)}"`,
+  );
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.send(buffer);
+}
+
 export class CertificateController {
   async findAll(req: Request, res: Response): Promise<void> {
-    try {
-      const user = (req as unknown as Record<string, unknown>).user as AuthenticatedUser;
-      const { page, limit, sortBy, sortOrder } = req.query;
-      const p = page ? parseInt(page as string, 10) : 1;
-      const l = limit ? parseInt(limit as string, 10) : 20;
+    const user = getUser(req);
+    const { page, limit, status, type, sortBy, sortOrder } = req.query as Record<
+      string,
+      string | undefined
+    >;
 
-      const result = await certificateService.findAll({
-        userId: user.userId,
-        sortBy: sortBy as string | undefined,
-        sortOrder: sortOrder as "asc" | "desc" | undefined,
-        page: p,
-        limit: l,
-      });
+    const result = await certificateService.findAll({
+      userId: user.userId,
+      status: status as never,
+      type: type as never,
+      sortBy,
+      sortOrder: sortOrder as "asc" | "desc" | undefined,
+      page: page ? parseInt(page, 10) : 1,
+      limit: limit ? parseInt(limit, 10) : 20,
+    });
 
-      sendSuccess(
-        res,
-        {
-          data: result.data,
-          pagination: {
-            total: result.total,
-            page: result.page,
-            limit: result.limit,
-            totalPages: result.totalPages,
-            hasNextPage: result.hasNextPage,
-            hasPreviousPage: result.hasPreviousPage,
-          },
+    sendSuccess(
+      res,
+      {
+        data: result.data,
+        pagination: {
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages: result.totalPages,
+          hasNextPage: result.hasNextPage,
+          hasPreviousPage: result.hasPreviousPage,
         },
-        "Certificates retrieved",
-      );
-    } catch {
-      sendError(res, "Failed to retrieve certificates");
-    }
+      },
+      "Certificates retrieved",
+    );
   }
 
   async findById(req: Request, res: Response): Promise<void> {
-    try {
-      const id = req.params.id as string;
-      const certificate = await certificateService.findById(id);
-      sendSuccess(res, certificate, "Certificate retrieved");
-    } catch (err) {
-      if (err instanceof NotFoundError) {
-        sendNotFound(res, "Certificate not found");
-        return;
-      }
-      throw err;
-    }
-  }
+    const user = getUser(req);
+    const { id } = req.params as { id: string };
 
-  async generate(req: Request, res: Response): Promise<void> {
-    try {
-      const user = (req as unknown as Record<string, unknown>).user as AuthenticatedUser;
-      const { holdingId } = req.body;
+    // Investors can only ever resolve their own rows: an unknown or foreign id
+    // is reported as 404 so the endpoint cannot be used to enumerate ids.
+    const certificate = isStaff(user)
+      ? await certificateService.findByIdForAdmin(id)
+      : await certificateService.findByIdForUser(id, user.userId);
 
-      const holding = await prisma.holding.findFirst({
-        where: { id: holdingId, userId: user.userId },
-        include: {
-          land: {
-            select: {
-              titleEn: true,
-              titleAr: true,
-              assetType: true,
-              country: true,
-              city: true,
-            },
-          },
-          user: {
-            select: {
-              firstName: true,
-              lastName: true,
-            },
-          },
-        },
+    if (!isStaff(user)) {
+      auditService.logFromRequest(req, {
+        action: AuditActions.CERTIFICATE_VIEWED,
+        entityType: "certificate",
+        entityId: certificate.id,
+        success: true,
       });
-
-      if (!holding) {
-        sendNotFound(res, "Holding not found");
-        return;
-      }
-
-      const certificate = await certificateService.generate(
-        user.userId,
-        holdingId,
-        { firstName: holding.user.firstName, lastName: holding.user.lastName },
-        {
-          sakOwned: Number(holding.sakOwned),
-          purchasePricePerSakUsd: Number(holding.purchasePricePerSakUsd),
-          purchaseDate: holding.purchaseDate,
-          land: holding.land,
-        },
-      );
-
-      sendSuccess(res, certificate, "Certificate generated", 201);
-    } catch (err) {
-      if (err instanceof ConflictError) {
-        sendConflict(res, "Certificate already exists for this holding");
-        return;
-      }
-      if (err instanceof NotFoundError) {
-        sendNotFound(res, "Holding not found");
-        return;
-      }
-      throw err;
     }
+
+    sendSuccess(res, certificate, "Certificate retrieved");
   }
 
   async download(req: Request, res: Response): Promise<void> {
-    try {
-      const id = req.params.id as string;
-      const certificate = await certificateService.findById(id);
-      const filePath = certificateService.getFilePath(certificate.filePath);
+    const user = getUser(req);
+    const { id } = req.params as { id: string };
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="certificate-${certificate.id}.pdf"`,
-      );
+    const certificate = isStaff(user)
+      ? await certificateService.findByIdForAdmin(id)
+      : await certificateService.findByIdForUser(id, user.userId);
 
-      const fs = await import("node:fs/promises");
-      const fileBuffer = await fs.readFile(filePath);
-      res.send(fileBuffer);
-    } catch (err) {
-      if (err instanceof NotFoundError) {
-        sendNotFound(res, "Certificate not found");
-        return;
-      }
-      sendError(res, "Failed to download certificate");
-    }
+    certificateService.assertCanReadDocument(certificate, user.userId, isStaff(user));
+
+    await streamCertificate(res, certificate, "attachment");
+
+    auditService.logFromRequest(req, {
+      action: AuditActions.CERTIFICATE_DOWNLOADED,
+      entityType: "certificate",
+      entityId: certificate.id,
+      success: true,
+    });
   }
 
-  async count(_req: Request, res: Response): Promise<void> {
-    try {
-      const total = await certificateService.count();
-      sendSuccess(res, { total }, "Certificate count retrieved");
-    } catch {
-      sendError(res, "Failed to retrieve certificate count");
-    }
+  /**
+   * Inline preview for the investor's own active certificate. Same ownership
+   * and status policy as download; a transferred certificate stays invisible.
+   */
+  async preview(req: Request, res: Response): Promise<void> {
+    const user = getUser(req);
+    const { id } = req.params as { id: string };
+
+    const certificate = isStaff(user)
+      ? await certificateService.findByIdForAdmin(id)
+      : await certificateService.findByIdForUser(id, user.userId);
+
+    certificateService.assertCanReadDocument(certificate, user.userId, isStaff(user));
+
+    await streamCertificate(res, certificate, "inline");
+  }
+
+  async count(req: Request, res: Response): Promise<void> {
+    const user = getUser(req);
+    const total = await certificateService.countForUser(user.userId);
+    sendSuccess(res, { total }, "Certificate count retrieved");
   }
 }

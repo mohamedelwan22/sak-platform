@@ -77,6 +77,7 @@ import { Route as AuthenticatedAdminCustomFieldsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminCountriesRouteImport } from './routes/_authenticated/admin/countries'
 import { Route as AuthenticatedAdminCommissionsRouteImport } from './routes/_authenticated/admin/commissions'
 import { Route as AuthenticatedAdminCitiesRouteImport } from './routes/_authenticated/admin/cities'
+import { Route as AuthenticatedAdminCertificatesRouteImport } from './routes/_authenticated/admin/certificates'
 import { Route as AuthenticatedAdminBrokersRouteImport } from './routes/_authenticated/admin/brokers'
 import { Route as AuthenticatedAdminBrokerApplicationsRouteImport } from './routes/_authenticated/admin/broker-applications'
 import { Route as AuthenticatedAdminBroadcastsRouteImport } from './routes/_authenticated/admin/broadcasts'
@@ -456,6 +457,12 @@ const AuthenticatedAdminCitiesRoute =
     path: '/cities',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminCertificatesRoute =
+  AuthenticatedAdminCertificatesRouteImport.update({
+    id: '/certificates',
+    path: '/certificates',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminBrokersRoute =
   AuthenticatedAdminBrokersRouteImport.update({
     id: '/brokers',
@@ -565,6 +572,7 @@ export interface FileRoutesByFullPath {
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
   '/admin/brokers': typeof AuthenticatedAdminBrokersRouteWithChildren
+  '/admin/certificates': typeof AuthenticatedAdminCertificatesRoute
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/admin/countries': typeof AuthenticatedAdminCountriesRoute
@@ -642,6 +650,7 @@ export interface FileRoutesByTo {
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
   '/admin/brokers': typeof AuthenticatedAdminBrokersRouteWithChildren
+  '/admin/certificates': typeof AuthenticatedAdminCertificatesRoute
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/admin/countries': typeof AuthenticatedAdminCountriesRoute
@@ -723,6 +732,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/_authenticated/admin/broker-applications': typeof AuthenticatedAdminBrokerApplicationsRoute
   '/_authenticated/admin/brokers': typeof AuthenticatedAdminBrokersRouteWithChildren
+  '/_authenticated/admin/certificates': typeof AuthenticatedAdminCertificatesRoute
   '/_authenticated/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/_authenticated/admin/commissions': typeof AuthenticatedAdminCommissionsRoute
   '/_authenticated/admin/countries': typeof AuthenticatedAdminCountriesRoute
@@ -804,6 +814,7 @@ export interface FileRouteTypes {
     | '/admin/broadcasts'
     | '/admin/broker-applications'
     | '/admin/brokers'
+    | '/admin/certificates'
     | '/admin/cities'
     | '/admin/commissions'
     | '/admin/countries'
@@ -881,6 +892,7 @@ export interface FileRouteTypes {
     | '/admin/broadcasts'
     | '/admin/broker-applications'
     | '/admin/brokers'
+    | '/admin/certificates'
     | '/admin/cities'
     | '/admin/commissions'
     | '/admin/countries'
@@ -961,6 +973,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/broadcasts'
     | '/_authenticated/admin/broker-applications'
     | '/_authenticated/admin/brokers'
+    | '/_authenticated/admin/certificates'
     | '/_authenticated/admin/cities'
     | '/_authenticated/admin/commissions'
     | '/_authenticated/admin/countries'
@@ -1484,6 +1497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCitiesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/certificates': {
+      id: '/_authenticated/admin/certificates'
+      path: '/certificates'
+      fullPath: '/admin/certificates'
+      preLoaderRoute: typeof AuthenticatedAdminCertificatesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/brokers': {
       id: '/_authenticated/admin/brokers'
       path: '/brokers'
@@ -1620,6 +1640,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBroadcastsRoute: typeof AuthenticatedAdminBroadcastsRoute
   AuthenticatedAdminBrokerApplicationsRoute: typeof AuthenticatedAdminBrokerApplicationsRoute
   AuthenticatedAdminBrokersRoute: typeof AuthenticatedAdminBrokersRouteWithChildren
+  AuthenticatedAdminCertificatesRoute: typeof AuthenticatedAdminCertificatesRoute
   AuthenticatedAdminCitiesRoute: typeof AuthenticatedAdminCitiesRoute
   AuthenticatedAdminCommissionsRoute: typeof AuthenticatedAdminCommissionsRoute
   AuthenticatedAdminCountriesRoute: typeof AuthenticatedAdminCountriesRoute
@@ -1653,6 +1674,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminBrokerApplicationsRoute:
       AuthenticatedAdminBrokerApplicationsRoute,
     AuthenticatedAdminBrokersRoute: AuthenticatedAdminBrokersRouteWithChildren,
+    AuthenticatedAdminCertificatesRoute: AuthenticatedAdminCertificatesRoute,
     AuthenticatedAdminCitiesRoute: AuthenticatedAdminCitiesRoute,
     AuthenticatedAdminCommissionsRoute: AuthenticatedAdminCommissionsRoute,
     AuthenticatedAdminCountriesRoute: AuthenticatedAdminCountriesRoute,
