@@ -16,7 +16,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
       DATABASE_DIRECT_URL: ${DATABASE_DIRECT_URL:?DATABASE_DIRECT_URL must be set}
       REDIS_URL: redis://redis:6379
-      NODE_ENV: development
+      NODE_ENV: production
       PORT: 3001
       CLIENT_URL: https://admin.sak100.com
     depends_on:
