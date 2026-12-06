@@ -71,6 +71,8 @@ export interface TransactionFilters {
   sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface PaginatedTransactions {
