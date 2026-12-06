@@ -486,7 +486,10 @@ router.get("/transactions", authenticate, async (req, res) => {
       sendSuccess(res, [], "No transactions");
       return;
     }
-    const { type, direction, status, from, to } = req.query;
+    const { type, direction, status, from, to, page, limit } = req.query;
+    const pageNum = page ? Number(page) : 1;
+    const limitNum = limit ? Math.min(Number(limit), 200) : 100;
+    const skip = (pageNum - 1) * limitNum;
     const where: Prisma.TransactionWhereInput = { walletId: wallet.id };
     if (type && typeof type === "string") where.type = type as Prisma.TransactionWhereInput["type"];
     if (direction === "credit" || direction === "debit") where.direction = direction;
@@ -499,11 +502,16 @@ router.get("/transactions", authenticate, async (req, res) => {
     if (!Number.isNaN(toDate)) createdAtFilter.lte = new Date(toDate);
     if (Object.keys(createdAtFilter).length > 0) where.createdAt = createdAtFilter;
 
-    const transactions = await prisma.transaction.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: 200,
-    });
+    const [transactions, total] = await Promise.all([
+      prisma.transaction.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limitNum,
+      }),
+      prisma.transaction.count({ where }),
+    ]);
+
     const mapped = transactions.map((t) => ({
       id: t.id,
       type: t.type,
@@ -522,7 +530,7 @@ router.get("/transactions", authenticate, async (req, res) => {
       payment_request_id: t.paymentRequestId,
       holding_id: t.holdingId,
     }));
-    sendSuccess(res, mapped, "Transactions retrieved");
+    sendSuccess(res, { data: mapped, meta: { page: pageNum, limit: limitNum, total, totalPages: Math.ceil(total / limitNum) } }, "Transactions retrieved");
   } catch {
     sendError(res, "Failed to retrieve transactions");
   }

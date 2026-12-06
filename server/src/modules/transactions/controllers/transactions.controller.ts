@@ -13,17 +13,42 @@ const transactionService = new TransactionService(transactionRepository);
 
 export class TransactionController {
   async findAll(req: Request, res: Response): Promise<void> {
-    const { walletId, type, status, search, sortBy, sortOrder, page, limit } = req.query;
+    const {
+      walletId,
+      type,
+      status,
+      search,
+      sortBy,
+      sortOrder,
+      page,
+      limit,
+      startDate,
+      endDate,
+    } = req.query;
     const result = await transactionService.findAll({
       walletId: walletId as string | undefined,
-      type: type as
-        "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "adjustment" | undefined,
-      status: status as "pending" | "approved" | "rejected" | "completed" | undefined,
+      type:
+        type as
+          | "deposit"
+          | "withdrawal"
+          | "transfer_in"
+          | "transfer_out"
+          | "adjustment"
+          | undefined,
+      status:
+        status as
+          | "pending"
+          | "approved"
+          | "rejected"
+          | "completed"
+          | undefined,
       search: search as string | undefined,
       sortBy: sortBy as string | undefined,
       sortOrder: sortOrder as "asc" | "desc" | undefined,
       page: page ? Number(page) : 1,
       limit: limit ? Number(limit) : 20,
+      startDate: startDate as string | undefined,
+      endDate: endDate as string | undefined,
     });
     sendSuccess(res, result, "Transactions retrieved");
   }

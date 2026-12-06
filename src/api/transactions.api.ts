@@ -16,6 +16,8 @@ interface TransactionListParams extends PaginationParams {
   type?: string;
   status?: string;
   search?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export const transactionsApi = {

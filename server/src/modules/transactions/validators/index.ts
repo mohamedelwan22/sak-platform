@@ -25,11 +25,20 @@ export const rejectTransactionSchema = z.object({
 
 export const transactionQuerySchema = z.object({
   walletId: z.string().regex(uuidRegex, "Invalid wallet ID format").optional(),
-  type: z.enum(["deposit", "withdrawal", "transfer_in", "transfer_out", "adjustment"]).optional(),
+  type: z
+    .enum(["deposit", "withdrawal", "transfer_in", "transfer_out", "adjustment"])
+    .optional(),
   status: z.enum(["pending", "approved", "rejected", "completed"]).optional(),
   search: z.string().optional(),
   sortBy: z.string().optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   page: z.coerce.number().int().positive().optional(),
-  limit: z.coerce.number().int().positive().max(100).optional(),
+  limit: z
+    .coerce.number()
+    .int()
+    .positive()
+    .max(200)
+    .optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
 });

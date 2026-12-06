@@ -18,7 +18,7 @@ type TransactionWithWalletRow = Transaction & {
 export class TransactionRepository implements ITransactionRepository {
   async findAll(filters: TransactionFilters): Promise<PaginatedTransactions> {
     const page = filters.page ?? 1;
-    const limit = filters.limit ?? 20;
+    const limit = filters.limit ?? 100;
     const skip = (page - 1) * limit;
     const where = this.buildWhereClause(filters);
     const orderBy = this.buildOrderBy(filters);
@@ -132,6 +132,17 @@ export class TransactionRepository implements ITransactionRepository {
         { description: { contains: filters.search, mode: "insensitive" } },
         { rejectionReason: { contains: filters.search, mode: "insensitive" } },
       ];
+    }
+
+    if (filters.startDate && filters.endDate) {
+      where.createdAt = {
+        gte: new Date(filters.startDate),
+        lt: new Date(filters.endDate),
+      };
+    } else if (filters.startDate) {
+      where.createdAt = { gte: new Date(filters.startDate) };
+    } else if (filters.endDate) {
+      where.createdAt = { lt: new Date(filters.endDate) };
     }
 
     return where;
