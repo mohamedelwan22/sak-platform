@@ -269,5 +269,4 @@ export class MarketplaceController {
       sendError(res, "Failed to create gold unit purchase");
     }
   }
-
 }
