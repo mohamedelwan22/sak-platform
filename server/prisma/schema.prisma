@@ -505,11 +505,13 @@ model GoldPriceHistory {
 }
 
 model SakConfig {
-  id             String   @id @default(uuid()) @db.Uuid
-  sakToGoldRatio Decimal  @map("sak_to_gold_ratio") @db.Decimal(10, 4)
-  sellFeePercent Decimal  @map("sell_fee_percent") @db.Decimal(5, 2)
-  effectiveFrom  DateTime @map("effective_from")
-  createdAt      DateTime @default(now()) @map("created_at")
+  id                      String   @id @default(uuid()) @db.Uuid
+  sakToGoldRatio          Decimal  @map("sak_to_gold_ratio") @db.Decimal(10, 4)
+  sellFeePercent          Decimal  @map("sell_fee_percent") @db.Decimal(5, 2)
+  purchaseDiscountPercent Decimal  @default(2) @map("purchase_discount_percent") @db.Decimal(5, 2)
+  goldUnitPremiumPercent  Decimal  @default(0) @map("gold_unit_premium_percent") @db.Decimal(5, 2)
+  effectiveFrom           DateTime @map("effective_from")
+  createdAt               DateTime @default(now()) @map("created_at")
 
   @@index([effectiveFrom])
   @@map("sak_config")
