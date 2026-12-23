@@ -101,7 +101,11 @@ export class GoldUnitsService {
     ]);
 
     const units = GOLD_UNIT_WEIGHTS.map((unit) => {
-      const priceUsd = priceGoldUnit(unit.weightGrams, quote.pricePerGram, config.goldUnitPremiumPercent);
+      const priceUsd = priceGoldUnit(
+        unit.weightGrams,
+        quote.pricePerGram,
+        config.goldUnitPremiumPercent,
+      );
       const sakEquivalent =
         config.sakToGoldRatio != null && config.sakToGoldRatio > 0
           ? floorMoney(toDecimal(unit.weightGrams).div(toDecimal(config.sakToGoldRatio)), 4)
@@ -146,7 +150,11 @@ export class GoldUnitsService {
       this.readConfig(),
     ]);
 
-    const unitPriceUsd = priceGoldUnit(unit.weightGrams, quote.pricePerGram, config.goldUnitPremiumPercent);
+    const unitPriceUsd = priceGoldUnit(
+      unit.weightGrams,
+      quote.pricePerGram,
+      config.goldUnitPremiumPercent,
+    );
     const { discountUsd, netUsd } = applyPurchaseDiscount(amount, config.purchaseDiscountPercent);
 
     if (netUsd.lessThan(unitPriceUsd)) {
