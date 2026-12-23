@@ -149,7 +149,13 @@ router.get("/sak-config", async (_req, res) => {
   const config = await prisma.sakConfig.findFirst({
     where: { effectiveFrom: { lte: now } },
     orderBy: { effectiveFrom: "desc" },
-    select: { sakToGoldRatio: true, sellFeePercent: true, effectiveFrom: true },
+    select: {
+      sakToGoldRatio: true,
+      sellFeePercent: true,
+      purchaseDiscountPercent: true,
+      goldUnitPremiumPercent: true,
+      effectiveFrom: true,
+    },
   });
   sendSuccess(
     res,
@@ -157,6 +163,8 @@ router.get("/sak-config", async (_req, res) => {
       ? {
           sak_to_gold_ratio: config.sakToGoldRatio,
           sell_fee_percent: config.sellFeePercent,
+          purchase_discount_percent: config.purchaseDiscountPercent,
+          gold_unit_premium_percent: config.goldUnitPremiumPercent,
           effective_from: config.effectiveFrom,
         }
       : null,
