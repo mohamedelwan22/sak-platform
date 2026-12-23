@@ -5,7 +5,8 @@ export const ar: Record<string, string> = {
   "about.k2": "نجعل الاستثمار في الأصول الحقيقية متاحاً للجميع",
   "about.k3": "سبائك ذهب",
   "about.k4": "من نحن — SAK100",
-  "about.k5": "SAK100 منصة استثمار رقمية تتيح ملكية موثقة في أصول حقيقية بوحدات SAK المرتبطة بسعر الذهب.",
+  "about.k5":
+    "SAK100 منصة استثمار رقمية تتيح ملكية موثقة في أصول حقيقية بوحدات SAK المرتبطة بسعر الذهب.",
   "about.k6": "من نحن — SAK100",
   "about.k7": "منصة الاستثمار في الأصول الحقيقية المرتبطة بالذهب.",
   "about.k8": "أمان أولاً",
@@ -31,7 +32,8 @@ export const ar: Record<string, string> = {
   "assetslandId.k13": "إجمالي الوحدات",
   "assetslandId.k14": "خرائط الموقع",
   "assetslandId.k15": "تفاصيل الأصل — SAK100",
-  "assetslandId.k16": "تفاصيل الأصل الاستثماري: المساحة، العائد المتوقع، مدة الاستحقاق، والوحدات المتاحة.",
+  "assetslandId.k16":
+    "تفاصيل الأصل الاستثماري: المساحة، العائد المتوقع، مدة الاستحقاق، والوحدات المتاحة.",
   "assetslandId.k17": "استثمار",
   "assetslandId.k18": "السعر اللحظي غير متاح حالياً",
   "assetslandId.k19": "تم إرسال طلب الاستثمار بنجاح",
@@ -251,19 +253,26 @@ export const ar: Record<string, string> = {
   "faq.k5": "الأسئلة الشائعة — SAK100",
   "faq.k6": "كل ما تريد معرفته عن الاستثمار عبر SAK100.",
   "faq.k7": "ما هي وحدة SAK؟",
-  "faq.k8": "SAK هي وحدة ملكية رقمية داخلية تعادل 0.1 جرام ذهب. عند شرائك وحدات SAK في أرض معينة فأنت تمتلك حصة حقيقية موثقة من ذلك الأصل.",
+  "faq.k8":
+    "SAK هي وحدة ملكية رقمية داخلية تعادل 0.1 جرام ذهب. عند شرائك وحدات SAK في أرض معينة فأنت تمتلك حصة حقيقية موثقة من ذلك الأصل.",
   "faq.k9": "هل SAK عملة مشفرة؟",
-  "faq.k10": "لا. SAK ليست عملة مشفرة ولا تُتداول خارج المنصة — هي وحدة محاسبية داخلية تمثل ملكية حقيقية مرتبطة بسعر الذهب.",
+  "faq.k10":
+    "لا. SAK ليست عملة مشفرة ولا تُتداول خارج المنصة — هي وحدة محاسبية داخلية تمثل ملكية حقيقية مرتبطة بسعر الذهب.",
   "faq.k11": "كيف يُحسب سعر وحدة SAK؟",
-  "faq.k12": "السعر ديناميكي دائماً: سعر جرام الذهب العالمي × 0.1. لا توجد أسعار ثابتة، ويتحدث السعر بشكل دوري.",
+  "faq.k12":
+    "السعر ديناميكي دائماً: سعر جرام الذهب العالمي × 0.1. لا توجد أسعار ثابتة، ويتحدث السعر بشكل دوري.",
   "faq.k13": "متى أستطيع بيع حصتي؟",
-  "faq.k14": "بعد انتهاء مدة الاستحقاق (12 شهراً للأراضي، حتى 36 شهراً للفنادق والمنتجعات) يمكنك طلب بيع حصتك في السوق الداخلي.",
+  "faq.k14":
+    "بعد انتهاء مدة الاستحقاق (12 شهراً للأراضي، حتى 36 شهراً للفنادق والمنتجعات) يمكنك طلب بيع حصتك في السوق الداخلي.",
   "faq.k15": "كيف أسحب أموالي؟",
-  "faq.k16": "تقدم طلب سحب من محفظتك، ويُحوَّل المبلغ بنفس وسيلة الإيداع التي استخدمتها (قاعدة مكافحة غسل الأموال) بعد موافقة الإدارة.",
+  "faq.k16":
+    "تقدم طلب سحب من محفظتك، ويُحوَّل المبلغ بنفس وسيلة الإيداع التي استخدمتها (قاعدة مكافحة غسل الأموال) بعد موافقة الإدارة.",
   "faq.k17": "هل الاستثمار مضمون؟",
-  "faq.k18": "لا يوجد استثمار بلا مخاطر. لكن ربط القيمة بالذهب والتوثيق القانوني الكامل للأصول يقللان المخاطر بشكل كبير. اقرأ تفاصيل كل أصل ومستوى مخاطره قبل الاستثمار.",
+  "faq.k18":
+    "لا يوجد استثمار بلا مخاطر. لكن ربط القيمة بالذهب والتوثيق القانوني الكامل للأصول يقللان المخاطر بشكل كبير. اقرأ تفاصيل كل أصل ومستوى مخاطره قبل الاستثمار.",
   "faq.k19": "ما هي رسوم المنصة؟",
-  "faq.k20": "لا رسوم على الشراء المباشر من المنصة. عند بيع حصتك في السوق الداخلي تُخصم رسوم 2% من قيمة البيع من البائع فقط.",
+  "faq.k20":
+    "لا رسوم على الشراء المباشر من المنصة. عند بيع حصتك في السوق الداخلي تُخصم رسوم 2% من قيمة البيع من البائع فقط.",
   "home.k1": "أصولاً حقيقية",
   "home.k2": "العائد المتوقع",
   "home.k3": "مدة الاستحقاق",
@@ -281,8 +290,10 @@ export const ar: Record<string, string> = {
   "home.k15": "ما يعادله من الذهب",
   "home.k16": "سعر وحدة SAK الآن",
   "home.k17": "SAK100 — استثمر في أصول حقيقية مرتبطة بالذهب",
-  "home.k18": "امتلك حصصاً موثقة في أراضٍ زراعية وفنادق بوحدات SAK المرتبطة بسعر الذهب. ابدأ بمبالغ صغيرة وبشفافية كاملة.",
-  "home.k19": "كل وحدة SAK تعادل 0.1 جرام ذهب وتمثل حصة موثقة في أرضٍ أو أصل حقيقي. استثمر بمبالغ صغيرة، تابع محفظتك لحظياً، وبِع حصتك بعد الاستحقاق.",
+  "home.k18":
+    "امتلك حصصاً موثقة في أراضٍ زراعية وفنادق بوحدات SAK المرتبطة بسعر الذهب. ابدأ بمبالغ صغيرة وبشفافية كاملة.",
+  "home.k19":
+    "كل وحدة SAK تعادل 0.1 جرام ذهب وتمثل حصة موثقة في أرضٍ أو أصل حقيقي. استثمر بمبالغ صغيرة، تابع محفظتك لحظياً، وبِع حصتك بعد الاستحقاق.",
   "home.k20": "ابدأ الاستثمار الآن",
   "home.k21": "سجّل ووثّق هويتك",
   "home.k22": "أنشئ حسابك وأكمل التحقق من الهوية (KYC) خلال دقائق.",
@@ -295,7 +306,8 @@ export const ar: Record<string, string> = {
   "projects.k3": "كل أصل موثق قانونياً ومقسم إلى وحدات SAK يمكنك امتلاكها.",
   "projects.k4": "لا توجد مشاريع متاحة حالياً",
   "projects.k5": "المشاريع والأصول — SAK100",
-  "projects.k6": "تصفح المشاريع الاستثمارية والأراضي والأصول المتاحة للاستثمار بوحدات SAK المرتبطة بالذهب.",
+  "projects.k6":
+    "تصفح المشاريع الاستثمارية والأراضي والأصول المتاحة للاستثمار بوحدات SAK المرتبطة بالذهب.",
   "projects.k7": "المشاريع والأصول — SAK100",
   "projects.k8": "تصفح فرص الاستثمار في أصول حقيقية موثقة.",
   "_authenticatedAdminAudit-log.k1": "سجل التدقيق",
@@ -963,7 +975,8 @@ export const ar: Record<string, string> = {
   "_authenticatedAdminTransactions.kStartDateLabel": "تاريخ البداية",
   "_authenticatedAdminTransactions.kEndDateLabel": "تاريخ النهاية",
   "_authenticatedAdminTransactions.kApply": "تطبيق",
-  "_authenticatedAdminTransactions.kInvalidDateRange": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
+  "_authenticatedAdminTransactions.kInvalidDateRange":
+    "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
   "_authenticatedAdminTransactions.kStartAfterEnd": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
   "_authenticatedInvestorTransactions.kQuick3Months": "آخر 3 أشهر",
   "_authenticatedInvestorTransactions.kQuick6Months": "آخر 6 أشهر",
@@ -972,8 +985,10 @@ export const ar: Record<string, string> = {
   "_authenticatedInvestorTransactions.kStartDateLabel": "تاريخ البداية",
   "_authenticatedInvestorTransactions.kEndDateLabel": "تاريخ النهاية",
   "_authenticatedInvestorTransactions.kApply": "تطبيق",
-  "_authenticatedInvestorTransactions.kInvalidDateRange": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
-  "_authenticatedInvestorTransactions.kStartAfterEnd": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
+  "_authenticatedInvestorTransactions.kInvalidDateRange":
+    "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
+  "_authenticatedInvestorTransactions.kStartAfterEnd":
+    "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
   "_authenticatedAdminWallets.k1": "كل الحالات",
   "_authenticatedAdminWallets.k2": "نشط",
   "_authenticatedAdminWallets.k3": "مجمدة",
@@ -1011,7 +1026,8 @@ export const ar: Record<string, string> = {
   "_authenticatedAsset-allocation.k6": "التوزيع حسب نوع الأصل",
   "_authenticatedAsset-allocation.k7": "توزيع الأصول",
   "_authenticatedAsset-allocation.k8": "لا توجد توزيعات أصول بعد",
-  "_authenticatedAsset-allocation.k9": "عندما تشتري SAK في السوق، سترى هنا توزيع استثمارك بين الأصول الحقيقية والمشاريع وأنواع الأصول.",
+  "_authenticatedAsset-allocation.k9":
+    "عندما تشتري SAK في السوق، سترى هنا توزيع استثمارك بين الأصول الحقيقية والمشاريع وأنواع الأصول.",
   "_authenticatedAsset-allocation.k10": "إجمالي SAK",
   "_authenticatedAsset-allocation.k11": "الوحدات الموزعة على الأصول",
   "_authenticatedAsset-allocation.k12": "القيمة الحالية",
@@ -1028,7 +1044,8 @@ export const ar: Record<string, string> = {
   "_authenticatedAsset-allocation.k23": "فيلا سكنية",
   "_authenticatedAsset-allocation.k24": "حسب سعر الذهب",
   "_authenticatedAsset-allocation.k25": "أصل",
-  "_authenticatedAsset-allocation.k26": "استثمارك بالكامل في أصل واحد — التوزيع الكامل على هذا الأصل.",
+  "_authenticatedAsset-allocation.k26":
+    "استثمارك بالكامل في أصل واحد — التوزيع الكامل على هذا الأصل.",
   "_authenticatedAsset-allocation.k27": "لا توجد بيانات توزيع.",
   "_authenticatedAsset-allocation.k28": "أصل",
   "_authenticatedCertificates.k1": "إنشاء شهادة جديدة",
@@ -1057,9 +1074,11 @@ export const ar: Record<string, string> = {
   "_authenticatedConvert.k14": "مخصومة من إجمالي المبيع",
   "_authenticatedConvert.k15": "اختر الأصل الذي تريد شراء SAK منه",
   "_authenticatedConvert.k16": "السعر اللحظي غير متاح حالياً",
-  "_authenticatedConvert.k17": "تم إرسال طلب الاستثمار بنجاح — يرجى مراجعة طلبك في صفحة طلبات الاستثمار",
+  "_authenticatedConvert.k17":
+    "تم إرسال طلب الاستثمار بنجاح — يرجى مراجعة طلبك في صفحة طلبات الاستثمار",
   "_authenticatedConvert.k18": "تم إنشاء طلب البيع بنجاح",
-  "_authenticatedConvert.k19": "لديك طلب استثمار نشط بالفعل على هذا الأصل — تابعه من صفحة طلبات الاستثمار",
+  "_authenticatedConvert.k19":
+    "لديك طلب استثمار نشط بالفعل على هذا الأصل — تابعه من صفحة طلبات الاستثمار",
   "_authenticatedConvert.k20": "رصيد SAK غير كافٍ في محفظتك لإكمال هذه العملية",
   "_authenticatedConvert.k21": "حدث خطأ أثناء إرسال طلب الاستثمار",
   "_authenticatedConvert.k22": "حدث خطأ أثناء تنفيذ العملية",
@@ -1234,9 +1253,11 @@ export const ar: Record<string, string> = {
   "_authenticatedMarketplace.k44": "غير متاح",
   "_authenticatedMarketplace.k45": "اختر أصلاً للشراء",
   "_authenticatedMarketplace.k46": "السعر اللحظي غير متاح حالياً",
-  "_authenticatedMarketplace.k47": "تم إرسال طلب الاستثمار بنجاح — يرجى مراجعة طلبك في صفحة طلبات الاستثمار",
+  "_authenticatedMarketplace.k47":
+    "تم إرسال طلب الاستثمار بنجاح — يرجى مراجعة طلبك في صفحة طلبات الاستثمار",
   "_authenticatedMarketplace.k48": "تعذر إرسال طلب الاستثمار",
-  "_authenticatedMarketplace.k49": "لديك طلب استثمار نشط بالفعل على هذا الأصل — تابعه من صفحة طلبات الاستثمار",
+  "_authenticatedMarketplace.k49":
+    "لديك طلب استثمار نشط بالفعل على هذا الأصل — تابعه من صفحة طلبات الاستثمار",
   "_authenticatedMarketplace.k50": "رصيد SAK غير كافٍ في محفظتك لإكمال هذه العملية",
   "_authenticatedMarketplace.k51": "أصل",
   "_authenticatedMarketplace.k52": "جارٍ الإرسال…",
@@ -1276,7 +1297,8 @@ export const ar: Record<string, string> = {
   "_authenticatedPayment-methods.k24": "اسم صاحب الطريقة (اختياري)",
   "_authenticatedPayment-methods.k25": "الاسم",
   "_authenticatedPayment-methods.k26": "لا توجد طرق دفع",
-  "_authenticatedPayment-methods.k27": "أضف بطاقة أو حساباً بنكياً ليتم استخدامها في عمليات السحب والإيداع.",
+  "_authenticatedPayment-methods.k27":
+    "أضف بطاقة أو حساباً بنكياً ليتم استخدامها في عمليات السحب والإيداع.",
   "_authenticatedPayment-methods.k28": "حذف",
   "_authenticatedPayment-methods.k29": "حوالة بنكية",
   "_authenticatedPayment-methods.k30": "بطاقة",
@@ -1314,14 +1336,17 @@ export const ar: Record<string, string> = {
   "_authenticatedPerformance.k17": "لا توجد عوائد محققة بعد",
   "_authenticatedPerformance.k18": "المبلغ المحقق يظهر هنا فور اكتمال التوزيعات على استثماراتك.",
   "_authenticatedPerformance.k19": "لا يوجد سجل عوائد بعد",
-  "_authenticatedPerformance.k20": "فور استحقاق توزيعات مكتملة، ستجدها هنا مدعومة بفترة التوزيع والعقار.",
+  "_authenticatedPerformance.k20":
+    "فور استحقاق توزيعات مكتملة، ستجدها هنا مدعومة بفترة التوزيع والعقار.",
   "_authenticatedPerformance.k21": "لا توجد أصول بعد",
   "_authenticatedPerformance.k22": "عندما تشتري SAK في السوق، يظهر هنا تفصيل أداء كل أصل على حدة.",
   "_authenticatedPerformance.k23": "مكسب غير محقق",
   "_authenticatedPerformance.k24": "خسارة غير محققة",
   "_authenticatedPerformance.k25": "بالتعادل حالياً",
-  "_authenticatedPerformance.k26": "نقطة تقييم واحدة فقط حتى الآن — يبدأ الرسم البياني عند توفر نقطتين أو أكثر.",
-  "_authenticatedPerformance.k27": "عندما تتراكم نقاط تقييم السعر عبر الوقت، سيرسم هنا أداء محفظتك.",
+  "_authenticatedPerformance.k26":
+    "نقطة تقييم واحدة فقط حتى الآن — يبدأ الرسم البياني عند توفر نقطتين أو أكثر.",
+  "_authenticatedPerformance.k27":
+    "عندما تتراكم نقاط تقييم السعر عبر الوقت، سيرسم هنا أداء محفظتك.",
   "_authenticatedPerformance.k28": "قيمة المحفظة",
   "_authenticatedPortfolio.k1": "توزيع الأصول",
   "_authenticatedPortfolio.k2": "الربح/الخسارة",
@@ -1367,7 +1392,8 @@ export const ar: Record<string, string> = {
   "_authenticatedReal-assets.k4": "تاريخ الاستحقاق",
   "_authenticatedReal-assets.k5": "الأصول المرتبطة",
   "_authenticatedReal-assets.k6": "لا توجد أصول حقيقية بعد",
-  "_authenticatedReal-assets.k7": "عندما تشتري SAK في السوق، سترى هنا الأصول العقارية الحقيقية الداعمة لاستثماراتك وموقعها وقيمتها الحالية.",
+  "_authenticatedReal-assets.k7":
+    "عندما تشتري SAK في السوق، سترى هنا الأصول العقارية الحقيقية الداعمة لاستثماراتك وموقعها وقيمتها الحالية.",
   "_authenticatedReal-assets.k8": "عدد الأصول",
   "_authenticatedReal-assets.k9": "الأصول الداعمة لاستثمارك",
   "_authenticatedReal-assets.k10": "إجمالي SAK",
@@ -1501,7 +1527,8 @@ export const ar: Record<string, string> = {
   "_authenticatedSettings.k63": "كلمتا المرور غير متطابقتين",
   "_authenticatedSettings.k64": "تم تغيير كلمة المرور، وتم تسجيل الخروج من الأجهزة الأخرى",
   "_authenticatedSettings.k65": "تم إنهاء الجلسة",
-  "_authenticatedSettings.k66": "سيتم تسجيل الخروج من جميع الأجهزة بما فيها هذا الجهاز. هل تريد المتابعة؟",
+  "_authenticatedSettings.k66":
+    "سيتم تسجيل الخروج من جميع الأجهزة بما فيها هذا الجهاز. هل تريد المتابعة؟",
   "_authenticatedSettings.k67": "جارٍ التغيير…",
   "_authenticatedSettings.k68": "تغيير كلمة المرور",
   "_authenticatedSettings.k69": "جارٍ…",
@@ -1629,7 +1656,7 @@ export const ar: Record<string, string> = {
   "brokerCommissions.m1": "سحب العمولات المعتمدة ({v})",
   "home.m1": "عرض الكل ←",
   "adminBrokers.m1": " — {v} موقوف",
-  "common.confirmDeleteName": "هل أنت متأكد من حذف \"{name}\"؟",
+  "common.confirmDeleteName": 'هل أنت متأكد من حذف "{name}"؟',
   "adminGold.m1": "ينتهي خلال {v} ثانية",
   "common.source": "المصدر",
   "adminIndex.m1": "{v} طلب KYC بانتظار المراجعة",
@@ -1642,7 +1669,7 @@ export const ar: Record<string, string> = {
   "adminInvestmentRequestDetail.m1": "رفض الطلب: {v}",
   "common.cityComma": "{v}، ",
   "adminLands.m1": "مخاطر: {v}",
-  "adminWallets.m1": "هل أنت متأكد من حذف محفظة \"{v}\"؟",
+  "adminWallets.m1": 'هل أنت متأكد من حذف محفظة "{v}"؟',
   "assetAllocation.m1": "سعر SAK الآن {v}",
   "convert.m1": "= {v} جرام",
   "convert.directionBuy": "شراء — من الدولار إلى SAK",
@@ -1654,9 +1681,11 @@ export const ar: Record<string, string> = {
   "convert.netAfterDiscount": "الصافي بعد الخصم",
   "convert.netSak": "≈ {v} SAK",
   "convert.statusEnoughTitle": "الصافي يكفي — اختر وحدة الذهب.",
-  "convert.statusEnoughBody": "الصافي {net} يغطي وحدة واحدة على الأقل. الوحدات غير المغطّاة تظهر باللون الباهت.",
+  "convert.statusEnoughBody":
+    "الصافي {net} يغطي وحدة واحدة على الأقل. الوحدات غير المغطّاة تظهر باللون الباهت.",
   "convert.statusNotEnoughTitle": "الصافي لا يكفي لشراء وحدة ذهب.",
-  "convert.statusNotEnoughBody": "مبلغك سيبقى بالدولار، وناقصك {gap} للوصول إلى أرخص وحدة ({unit}).",
+  "convert.statusNotEnoughBody":
+    "مبلغك سيبقى بالدولار، وناقصك {gap} للوصول إلى أرخص وحدة ({unit}).",
   "convert.buyAssetInstead": "شراء أصل بدلًا من ذلك",
   "convert.goldUnitsTitle": "وحدات الذهب المتاحة",
   "convert.sakPriceNote": "سعر SAK {price} · 1 SAK = {g} جرام",
@@ -1666,7 +1695,8 @@ export const ar: Record<string, string> = {
   "convert.ctaNotEnough": "أدخل مبلغًا يكفي وحدة ذهب واحدة",
   "convert.ctaConvert": "تحويل {net} إلى {unit} — {sak} SAK",
   "convert.purchaseUnavailable": "شراء وحدات الذهب غير متاح حالياً.",
-  "convert.sellSecondaryNote": "تحتاج بيع SAK مقابل الدولار؟ اختر اتجاه «بيع» — متاح لكنه ثانوي في هذه الصفحة.",
+  "convert.sellSecondaryNote":
+    "تحتاج بيع SAK مقابل الدولار؟ اختر اتجاه «بيع» — متاح لكنه ثانوي في هذه الصفحة.",
   "convert.unitLira": "ليرة ذهب",
   "convert.unitHalfOunce": "نصف أونصة",
   "convert.unitOunce": "أونصة",
@@ -1675,7 +1705,8 @@ export const ar: Record<string, string> = {
   "dashboard.m1": "{v} حيازة نشطة",
   "dashboard.m2": "= {v} جرام ذهب",
   "dashboard.m3": " (بعد {v} يوم)",
-  "dashboard.m4": "لديك {v} طلب استثمار قيد المعالجة — يتحول الطلب إلى ملكية بعد الدفع واعتماد الإدارة",
+  "dashboard.m4":
+    "لديك {v} طلب استثمار قيد المعالجة — يتحول الطلب إلى ملكية بعد الدفع واعتماد الإدارة",
   "investmentRequestDetail.m1": "عن طريق وسيط: {v}",
   "common.perOunce": "/ أونصة",
   "performance.m1": "غير محققة + محققة",
@@ -1788,16 +1819,19 @@ export const ar: Record<string, string> = {
   "about.k10002": "أرض تُقسَّم إلى وحدات",
   "about.k10003": "قابلة للشراء بمبالغ صغيرة، وكل وحدة تعادل 0.1 جرام ذهب — فقيمة استثمارك مستقرة",
   "about.k10004": "ومحمية.",
-  "about.k10005": "SAK ليست عملة مشفرة — هي وحدة ملكية رقمية محاسبية داخلية، موثقة بعقود ملكية رقمية",
+  "about.k10005":
+    "SAK ليست عملة مشفرة — هي وحدة ملكية رقمية محاسبية داخلية، موثقة بعقود ملكية رقمية",
   "about.k10006": "موقعة من محامي الشركة.",
   "assetslandId.k10000": "،",
   "assetslandId.k10001": "من",
   "assetslandId.k10002": "عدد وحدات SAK",
   "assetslandId.k10003": "سجّل للاستثمار",
   "assetslandId.k10004": "أكمل التحقق من الهوية أولاً",
-  "assetslandId.k10005": "يُنشأ طلب استثمار فقط — لا يتحول إلى ملكية إلا بعد إتمام الدفع ومراجعة الإدارة",
+  "assetslandId.k10005":
+    "يُنشأ طلب استثمار فقط — لا يتحول إلى ملكية إلا بعد إتمام الدفع ومراجعة الإدارة",
   "authForgot-password.k10000": "تم الإرسال بنجاح",
-  "authForgot-password.k10001": "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. يرجى فحص صندوق الوارد",
+  "authForgot-password.k10001":
+    "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. يرجى فحص صندوق الوارد",
   "authForgot-password.k10002": "الخاص بك.",
   "authForgot-password.k10003": "العودة إلى تسجيل الدخول",
   "authForgot-password.k10004": "نسيت كلمة المرور؟",
@@ -1805,7 +1839,8 @@ export const ar: Record<string, string> = {
   "authForgot-password.k10006": "البريد الإلكتروني",
   "authForgot-password.k10007": "العودة إلى تسجيل الدخول",
   "authReset-password.k10000": "تم إعادة التعيين بنجاح",
-  "authReset-password.k10001": "تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
+  "authReset-password.k10001":
+    "تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
   "authReset-password.k10002": "تسجيل الدخول",
   "authReset-password.k10003": "إعادة تعيين كلمة المرور",
   "authReset-password.k10004": "كلمة المرور الجديدة",
@@ -1819,7 +1854,8 @@ export const ar: Record<string, string> = {
   "auth.k10000": "بالمتابعة أنت توافق على شروط الاستخدام وآلية الاستثمار.",
   "auth.k10001": "كل وحدة SAK تعادل 0.1 جرام ذهب وتمثل حصة موثقة في أصل حقيقي.",
   "auth.k10002": "العودة للرئيسية",
-  "auth.k10003": "سيتم طلب التحقق من المستندات المطلوبة عند تقديم طلب الانضمام، ولا تُمنح صلاحيات الوسيط إلا",
+  "auth.k10003":
+    "سيتم طلب التحقق من المستندات المطلوبة عند تقديم طلب الانضمام، ولا تُمنح صلاحيات الوسيط إلا",
   "auth.k10004": "بعد الاعتماد من الإدارة.",
   "auth.k10005": "أو",
   "auth.k10006": "البريد الإلكتروني أو رقم الحساب",
@@ -1835,8 +1871,10 @@ export const ar: Record<string, string> = {
   "brokerIndex.k10003": "طلبك قيد المراجعة من الإدارة. ستصبح صلاحيات الوسيط متاحة بعد الاعتماد.",
   "brokerIndex.k10004": "تعديل الملف",
   "brokerIndex.k10005": "عرض الكل",
-  "brokerIndex.k10006": "صلاحيات عمليات الوسيط (طلبات الاستثمار، المعاينات، الحجوزات، العمولات) تُمنح بعد",
-  "brokerIndex.k10007": "اعتماد ملفك من الإدارة. يمكنك تحديث بيانات ملفك والتحقق من حالة الطلب من صفحة الملف",
+  "brokerIndex.k10006":
+    "صلاحيات عمليات الوسيط (طلبات الاستثمار، المعاينات، الحجوزات، العمولات) تُمنح بعد",
+  "brokerIndex.k10007":
+    "اعتماد ملفك من الإدارة. يمكنك تحديث بيانات ملفك والتحقق من حالة الطلب من صفحة الملف",
   "brokerIndex.k10008": "الشخصي.",
   "brokerInvestment-requests.k10000": "إجمالي الطلبات:",
   "brokerInvestment-requests.k10001": "العميل:",
@@ -1887,8 +1925,10 @@ export const ar: Record<string, string> = {
   "_authenticatedAdminGold.k10000": "سعر الأونصة (USD)",
   "_authenticatedAdminGold.k10001": "سعر الجرام (USD)",
   "_authenticatedAdminGold.k10002": "صفحة",
-  "_authenticatedAdminGold.k10003": "يُستخدم فقط عند تعطل مزوّد التسعير. يجب إدخال سعر الأونصة بالدولار مع سبب واضح — يُسجَّل",
-  "_authenticatedAdminGold.k10004": "التغيير (القيمة القديمة والجديدة والسبب والمستخدم) في سجل التدقيق ويُعلَّم السعر بوسم",
+  "_authenticatedAdminGold.k10003":
+    "يُستخدم فقط عند تعطل مزوّد التسعير. يجب إدخال سعر الأونصة بالدولار مع سبب واضح — يُسجَّل",
+  "_authenticatedAdminGold.k10004":
+    "التغيير (القيمة القديمة والجديدة والسبب والمستخدم) في سجل التدقيق ويُعلَّم السعر بوسم",
   "_authenticatedAdminGold.k10005": "إلغاء",
   "_authenticatedAdminGold.k10006": "إلغاء",
   "_authenticatedAdminGold.k10007": "حذف",
@@ -1904,7 +1944,8 @@ export const ar: Record<string, string> = {
   "_authenticatedAdminInvestment-requestsid.k10003": "مصدر الطلب",
   "_authenticatedAdminInvestment-requestsid.k10004": "سير الطلب",
   "_authenticatedAdminInvestment-requestsid.k10005": "تأكيد",
-  "_authenticatedAdminInvestment-requestsid.k10006": "سيتم إشعار المستثمر بالسبب ويمكنه رفع إثبات جديد.",
+  "_authenticatedAdminInvestment-requestsid.k10006":
+    "سيتم إشعار المستثمر بالسبب ويمكنه رفع إثبات جديد.",
   "_authenticatedAdminInvestment-requestsid.k10007": "إلغاء",
   "_authenticatedAdminInvestment-requestsid.k10008": "تأكيد الرفض",
   "_authenticatedAdminInvestorsid.k10000": "تم الحذف في",
@@ -2008,9 +2049,12 @@ export const ar: Record<string, string> = {
   "_authenticatedInvestment-requestsidpayment.k10002": "تم رفض الإثبات السابق:",
   "_authenticatedInvestment-requestsidpayment.k10003": "إثبات الدفع",
   "_authenticatedInvestment-requestsidpayment.k10004": "تأكيد الإدارة لاستلام المبلغ.",
-  "_authenticatedInvestment-requestsidpayment.k10005": "أكمل الدفع بالطريقة المختارة ثم أرفق إثبات الدفع (صورة أو PDF) أدناه.",
-  "_authenticatedInvestment-requestsidpayment.k10006": "تم تأكيد الدفع — طلبك الآن بانتظار اعتماد وتنفيذ الإدارة.",
-  "_authenticatedInvestment-requestsidpayment.k10007": "إثبات الدفع قيد مراجعة الإدارة حالياً — ستصلك نتيجة المراجعة فور صدورها.",
+  "_authenticatedInvestment-requestsidpayment.k10005":
+    "أكمل الدفع بالطريقة المختارة ثم أرفق إثبات الدفع (صورة أو PDF) أدناه.",
+  "_authenticatedInvestment-requestsidpayment.k10006":
+    "تم تأكيد الدفع — طلبك الآن بانتظار اعتماد وتنفيذ الإدارة.",
+  "_authenticatedInvestment-requestsidpayment.k10007":
+    "إثبات الدفع قيد مراجعة الإدارة حالياً — ستصلك نتيجة المراجعة فور صدورها.",
   "_authenticatedInvestment-requestsidpayment.k10008": "هذه الصفحة غير متاحة لحالة الطلب الحالية.",
   "_authenticatedInvestment-requestsidpayment.k10009": "عرض الإثبات المرفوع",
   "_authenticatedInvestment-requestsidpayment.k10010": "العودة إلى تفاصيل الطلب",
@@ -2034,14 +2078,17 @@ export const ar: Record<string, string> = {
   "_authenticatedMarketplace.k10005": "شهراً",
   "_authenticatedMarketplace.k10006": "— متاح",
   "_authenticatedMarketplace.k10007": "المخزون المتاح:",
-  "_authenticatedMarketplace.k10008": "يتم إنشاء طلب استثمار يتم مراجعته من الإدارة قبل تنفيذه. تُستخدم أموالك من المحفظة مباشرةً",
+  "_authenticatedMarketplace.k10008":
+    "يتم إنشاء طلب استثمار يتم مراجعته من الإدارة قبل تنفيذه. تُستخدم أموالك من المحفظة مباشرةً",
   "_authenticatedMarketplace.k10009": "وتُنقل الوحدات إلى حيازتك على الأصل بعد الاعتماد.",
   "_authenticatedMarketplace.k10010": "عدد وحدات SAK",
   "_authenticatedMarketplace.k10011": "طريقة التحويل",
   "_authenticatedMarketplace.k10012": "من حيازة محددة (اختياري)",
   "_authenticatedMarketplace.k10013": "رسوم المنصة (",
-  "_authenticatedMarketplace.k10014": "يُخصم السعر وقت تقديم الطلب، ويُحوَّل المبلغ بعد موافقة الإدارة.",
-  "_authenticatedMarketplace.k10015": "يُجمَّد عدد الوحدات فوراً ويُسعَّر الطلب بسعر السوق الحالي، ثم تُحوَّل العوائد نقدية بعد",
+  "_authenticatedMarketplace.k10014":
+    "يُخصم السعر وقت تقديم الطلب، ويُحوَّل المبلغ بعد موافقة الإدارة.",
+  "_authenticatedMarketplace.k10015":
+    "يُجمَّد عدد الوحدات فوراً ويُسعَّر الطلب بسعر السوق الحالي، ثم تُحوَّل العوائد نقدية بعد",
   "_authenticatedMarketplace.k10016": "اعتماد الإدارة للمطابقة مع قواعد مكافحة غسل الأموال (AML).",
   "_authenticatedMarketplace.k10017": "عرض سجل المعاملات الكامل",
   "_authenticatedNotifications.k10000": "تحديد الكل كمقروء",
@@ -2093,9 +2140,11 @@ export const ar: Record<string, string> = {
   "_authenticatedSak-gold.k10005": "القيمة السوقية (تقديرية)",
   "_authenticatedSettings.k10000": "آخر نشاط:",
   "_authenticatedSettings.k10001": "إزالة الصورة",
-  "_authenticatedSettings.k10002": "رقم الحساب والبريد الإلكتروني للقراءة فقط ولا يمكن تغييرهما من هنا.",
+  "_authenticatedSettings.k10002":
+    "رقم الحساب والبريد الإلكتروني للقراءة فقط ولا يمكن تغييرهما من هنا.",
   "_authenticatedSettings.k10003": "تغيير كلمة المرور",
-  "_authenticatedSettings.k10004": "بعد تغيير كلمة المرور سيتم تسجيل الخروج من جميع الأجهزة الأخرى تلقائياً.",
+  "_authenticatedSettings.k10004":
+    "بعد تغيير كلمة المرور سيتم تسجيل الخروج من جميع الأجهزة الأخرى تلقائياً.",
   "_authenticatedSettings.k10005": "الأجهزة والجلسات",
   "_authenticatedSettings.k10006": "هذا الجهاز",
   "_authenticatedSettings.k10007": "إنهاء الجلسة",
@@ -2103,15 +2152,18 @@ export const ar: Record<string, string> = {
   "_authenticatedSettings.k10009": "مطلوب قبل الإيداع أو الاستثمار أو السحب",
   "_authenticatedSettings.k10010": "طلب التحقق قيد المراجعة وسيتم إشعارك بالنتيجة.",
   "_authenticatedSettings.k10011": "تحكم في نوع التنبيهات التي تصلك داخل المنصة.",
-  "_authenticatedSettings.k10012": "حالياً الإشعارات داخل المنصة فقط. قنوات البريد الإلكتروني والرسائل النصية قادمة في تحديث",
+  "_authenticatedSettings.k10012":
+    "حالياً الإشعارات داخل المنصة فقط. قنوات البريد الإلكتروني والرسائل النصية قادمة في تحديث",
   "_authenticatedSettings.k10013": "لاحق.",
   "_authenticatedSettings.k10014": "اللغة",
-  "_authenticatedSettings.k10015": "المنصة حالياً تدعم اللغة العربية فقط بواجهة من اليمين إلى اليسار (RTL).",
+  "_authenticatedSettings.k10015":
+    "المنصة حالياً تدعم اللغة العربية فقط بواجهة من اليمين إلى اليسار (RTL).",
   "_authenticatedSettings.k10016": "العربية (RTL)",
   "_authenticatedSettings.k10017": "مفعلة",
   "_authenticatedSettings.k10018": "غير متاحة حالياً",
   "_authenticatedSettings.k10019": "المظهر",
-  "_authenticatedSettings.k10020": "المنصة حالياً بواجهة فاتحة فقط، الوضع الداكن قادم في تحديث لاحق.",
+  "_authenticatedSettings.k10020":
+    "المنصة حالياً بواجهة فاتحة فقط، الوضع الداكن قادم في تحديث لاحق.",
   "_authenticatedSettings.k10021": "مفعل",
   "_authenticatedSettings.k10022": "غير متاح حالياً",
   "_authenticatedSupport.k10000": "عودة للتذاكر",
@@ -2127,7 +2179,8 @@ export const ar: Record<string, string> = {
   "_authenticatedWallet.k10002": "لم تُضف طريقة دفع بعد.",
   "_authenticatedWallet.k10003": "SAK بسعر اليوم",
   "_authenticatedWallet.k10004": "لم تُضف طريقة دفع بعد.",
-  "_authenticatedWallet.k10005": "يُحوَّل المبلغ بنفس وسيلة الإيداع (قاعدة مكافحة غسل الأموال)، ويُخصم من رصيد SAK بسعر لحظة",
+  "_authenticatedWallet.k10005":
+    "يُحوَّل المبلغ بنفس وسيلة الإيداع (قاعدة مكافحة غسل الأموال)، ويُخصم من رصيد SAK بسعر لحظة",
   "_authenticatedWallet.k10006": "الاعتماد.",
   "_authenticatedWallet.k10007": "أضف طريقة دفع",
   "_authenticatedWallet.k10008": "المبلغ (USD)",
@@ -2215,7 +2268,8 @@ export const ar: Record<string, string> = {
   "validation.dateFormat": "يجب أن يكون التاريخ بصيغة YYYY-MM-DD",
   "validation.dateFuture": "لا يمكن أن يكون التاريخ في المستقبل",
   "validation.datePast": "لا يمكن أن يكون التاريخ في الماضي",
-  "validation.telegramUsername": "اسم مستخدم تليجرام يمكن أن يحتوي فقط على الحروف والأرقام والشرطة السفلية",
+  "validation.telegramUsername":
+    "اسم مستخدم تليجرام يمكن أن يحتوي فقط على الحروف والأرقام والشرطة السفلية",
   "validation.callingCodeFormat": "رمز الدولة يجب أن يكون بصيغة +X، +XX، +XXX، أو +XXXX",
   "validation.minLengthArabic": "يجب أن يكون الحقل على الأقل حرفين",
   "navigation.adminNotifications": "الإشعارات",
@@ -2235,10 +2289,12 @@ export const ar: Record<string, string> = {
   "navigation.publicContact": "تواصل معنا",
   "auth.signIn": "تسجيل الدخول",
   "auth.startInvesting": "ابدأ الاستثمار",
-  "public.footerTagline": "منصة استثمار رقمية في أصول حقيقية — أراضٍ زراعية وفنادق ومستودعات — بوحدات SAK المرتبطة بسعر الذهب.",
+  "public.footerTagline":
+    "منصة استثمار رقمية في أصول حقيقية — أراضٍ زراعية وفنادق ومستودعات — بوحدات SAK المرتبطة بسعر الذهب.",
   "public.links": "روابط",
   "public.disclaimerTitle": "إخلاء مسؤولية",
-  "public.disclaimerBody": "SAK ليست عملة مشفرة — هي وحدة ملكية رقمية محاسبية داخلية. الاستثمار في الأصول الحقيقية ينطوي على مخاطر، والعوائد السابقة لا تضمن العوائد المستقبلية.",
+  "public.disclaimerBody":
+    "SAK ليست عملة مشفرة — هي وحدة ملكية رقمية محاسبية داخلية. الاستثمار في الأصول الحقيقية ينطوي على مخاطر، والعوائد السابقة لا تضمن العوائد المستقبلية.",
   "public.copyright": "© {year} SAK100 — Secure Asset Keys. جميع الحقوق محفوظة.",
   "root.notFoundTitle": "الصفحة غير موجودة",
   "root.notFoundBody": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
@@ -2248,7 +2304,8 @@ export const ar: Record<string, string> = {
   "root.tryAgain": "حاول مجدداً",
   "root.home": "الرئيسية",
   "root.metaTitle": "SAK100 — منصة الاستثمار في الأصول الحقيقية",
-  "root.metaDescription": "استثمر في أراضٍ وأصول حقيقية بوحدات SAK الرقمية المرتبطة بالذهب. شفافية كاملة وملكية موثقة.",
+  "root.metaDescription":
+    "استثمر في أراضٍ وأصول حقيقية بوحدات SAK الرقمية المرتبطة بالذهب. شفافية كاملة وملكية موثقة.",
   "status.transferred": "تم التنازل عنها",
   "status.superseded": "مستبدلة",
   "status.revoked": "ملغاة",
@@ -2482,7 +2539,7 @@ export const ar: Record<string, string> = {
   "profile.helper.nationality": "اختر جنسيتك أو أدخلها.",
   "profile.helper.callingCode": "اختر رمز الاتصال الدولي لبلدك",
   "profile.helper.phone": "أدخل رقم هاتفك بدون رمز الدولة",
-  "profile.helper.whatsapp": "أدخل رقم واتساب، أو حدّد \"نفس رقم الهاتف\"",
+  "profile.helper.whatsapp": 'أدخل رقم واتساب، أو حدّد "نفس رقم الهاتف"',
   "profile.helper.whatsappSameAsPhone": "استخدم نفس رقم هاتفك لواتساب",
   "profile.helper.telegram": "أدخل اسم مستخدم تليجرام (حروف، أرقام، شرطة سفلية فقط، @ اختياري)",
   "profile.helper.country": "اختر بلد إقامتك",
@@ -2564,7 +2621,8 @@ export const ar: Record<string, string> = {
   "assetBuilder.invalidSlug": "استخدم أحرفاً صغيرة وأرقاماً وشرطات مفردة فقط (50 حرفاً كحد أقصى).",
   "assetBuilder.reservedSlug": "هذا المعرّف محجوز. اختر معرّفاً آخر.",
   "assetBuilder.duplicateSlug": "يوجد نوع أصل آخر بهذا المعرّف بالفعل.",
-  "assetBuilder.invalidFieldKey": "ابدأ بحرف صغير ثم أحرف أو أرقام أو شرطات سفلية (80 حرفاً كحد أقصى).",
+  "assetBuilder.invalidFieldKey":
+    "ابدأ بحرف صغير ثم أحرف أو أرقام أو شرطات سفلية (80 حرفاً كحد أقصى).",
   "assetBuilder.reservedFieldKey": "مفتاح الحقل هذا محجوز. اختر مفتاحاً آخر.",
   "assetBuilder.duplicateFieldKey": "يوجد حقل بهذا المفتاح لنوع الأصل هذا بالفعل.",
   "assetBuilder.systemTypeLocked": "لا يمكن تعديل أنواع الأصول النظامية أو أرشفتها.",
@@ -2781,9 +2839,11 @@ export const ar: Record<string, string> = {
   "adminCustomer.header.lastLogin": "آخر دخول",
   "adminCustomer.header.loadFailed": "تعذّر تحميل بيانات العميل",
   "adminCustomer.impersonation.title": "لوحة العميل غير متاحة أثناء انتحال الهوية",
-  "adminCustomer.impersonation.body": "تتطلب هذه اللوحة جلسة موظف أصلية كي يُنسب كل عرض وإجراء إليك. عُد إلى حساب الإدارة للمتابعة.",
+  "adminCustomer.impersonation.body":
+    "تتطلب هذه اللوحة جلسة موظف أصلية كي يُنسب كل عرض وإجراء إليك. عُد إلى حساب الإدارة للمتابعة.",
   "adminCustomer.statusDialog.title": "تغيير الحالة إلى {status}",
-  "adminCustomer.statusDialog.hint": "يغيّر هذا حالة حساب العميل، ويُسجَّل التغيير في سجل التدقيق مع هويتك والسبب.",
+  "adminCustomer.statusDialog.hint":
+    "يغيّر هذا حالة حساب العميل، ويُسجَّل التغيير في سجل التدقيق مع هويتك والسبب.",
   "adminCustomer.statusAction.active": "تنشيط",
   "adminCustomer.statusAction.suspended": "تعليق",
   "adminCustomer.statusAction.inactive": "إيقاف",
@@ -2839,7 +2899,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.overview.kycStatus": "حالة التحقق",
   "adminCustomer.overview.role": "الدور",
   "adminCustomer.overview.financialSummary": "الملخص المالي",
-  "adminCustomer.overview.financialNote": "كل الأرقام مشتقة من دفتر الحركات وسعر SAK الحالي. للقراءة فقط.",
+  "adminCustomer.overview.financialNote":
+    "كل الأرقام مشتقة من دفتر الحركات وسعر SAK الحالي. للقراءة فقط.",
   "adminCustomer.overview.sakOwned": "SAK المملوك",
   "adminCustomer.overview.sakPrice": "سعر SAK",
   "adminCustomer.overview.deposits": "الإيداعات",
@@ -2866,7 +2927,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.wallet.details": "تفاصيل المحفظة",
   "adminCustomer.wallet.none": "لا توجد محفظة",
   "adminCustomer.wallet.noneHint": "لا يملك هذا العميل محفظة بعد.",
-  "adminCustomer.wallet.readOnlyNote": "الأرصدة للقراءة فقط هنا. يتحرك المال عبر الإيداعات والسحوبات والاستثمارات ليبقى كل تغيير مسنودًا بدفتر الحركات.",
+  "adminCustomer.wallet.readOnlyNote":
+    "الأرصدة للقراءة فقط هنا. يتحرك المال عبر الإيداعات والسحوبات والاستثمارات ليبقى كل تغيير مسنودًا بدفتر الحركات.",
   "adminCustomer.investments.title": "الاستثمارات",
   "adminCustomer.investments.sub.holdings": "الحيازات",
   "adminCustomer.investments.sub.orders": "الأوامر",
@@ -2886,7 +2948,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.orders.empty": "لا توجد أوامر",
   "adminCustomer.orders.emptyHint": "لم يقدّم هذا العميل أي أوامر.",
   "adminCustomer.investmentRequests.title": "طلبات الاستثمار",
-  "adminCustomer.investmentRequests.hint": "راجع الطلبات وإثباتات الدفع. الموافقة تتطلب دفعة مؤكدة.",
+  "adminCustomer.investmentRequests.hint":
+    "راجع الطلبات وإثباتات الدفع. الموافقة تتطلب دفعة مؤكدة.",
   "adminCustomer.investmentRequests.empty": "لا توجد طلبات استثمار",
   "adminCustomer.investmentRequests.emptyHint": "لم يطلب هذا العميل أي استثمار.",
   "adminCustomer.investmentRequests.unitPrice": "سعر الوحدة وقت الطلب",
@@ -2899,7 +2962,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.investmentRequests.viewProof": "عرض الإثبات",
   "adminCustomer.investmentRequests.confirmPayment": "تأكيد الدفع",
   "adminCustomer.investmentRequests.confirmPaymentTitle": "تأكيد دفعة الاستثمار",
-  "adminCustomer.investmentRequests.confirmPaymentHint": "أكّد فقط بعد التحقق من الحوالة في الحساب البنكي.",
+  "adminCustomer.investmentRequests.confirmPaymentHint":
+    "أكّد فقط بعد التحقق من الحوالة في الحساب البنكي.",
   "adminCustomer.investmentRequests.rejectPayment": "رفض الدفع",
   "adminCustomer.investmentRequests.rejectPaymentTitle": "رفض دفعة الاستثمار",
   "adminCustomer.investmentRequests.rejectPaymentHint": "سيرى العميل هذه الملاحظة. السبب مطلوب.",
@@ -2942,7 +3006,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.payments.viewProof": "عرض الإثبات",
   "adminCustomer.payments.approve": "موافقة",
   "adminCustomer.payments.approveTitle": "الموافقة على الطلب",
-  "adminCustomer.payments.approveHint": "يُرحَّل هذا إلى محفظة العميل ودفتر حركاته. تأكد من التحقق من الأموال أولًا.",
+  "adminCustomer.payments.approveHint":
+    "يُرحَّل هذا إلى محفظة العميل ودفتر حركاته. تأكد من التحقق من الأموال أولًا.",
   "adminCustomer.payments.reject": "رفض",
   "adminCustomer.payments.rejectTitle": "رفض الطلب",
   "adminCustomer.payments.rejectHint": "سيرى العميل هذا السبب. السبب مطلوب.",
@@ -2982,7 +3047,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.notifications.read": "مقروء",
   "adminCustomer.notifications.send": "إرسال إشعار",
   "adminCustomer.notifications.sendTitle": "إرسال إشعار",
-  "adminCustomer.notifications.sendHint": "يُسلَّم داخل التطبيق لهذا العميل فقط، ويُسجَّل الإرسال في سجل التدقيق.",
+  "adminCustomer.notifications.sendHint":
+    "يُسلَّم داخل التطبيق لهذا العميل فقط، ويُسجَّل الإرسال في سجل التدقيق.",
   "adminCustomer.notifications.titleField": "العنوان",
   "adminCustomer.notifications.messageField": "النص",
   "adminCustomer.notifications.typeField": "النوع",
@@ -3047,7 +3113,8 @@ export const ar: Record<string, string> = {
   "adminCustomer.toast.ticketUpdated": "تم تحديث التذكرة",
   "adminCustomer.toast.fileFailed": "تعذّر فتح الملف",
   "certificates.title": "شهادات الملكية",
-  "certificates.subtitle": "كل شهادة هنا صادرة وموقّعة من المنصة. يمكنك معاينة أو تنزيل مستنداتك السارية.",
+  "certificates.subtitle":
+    "كل شهادة هنا صادرة وموقّعة من المنصة. يمكنك معاينة أو تنزيل مستنداتك السارية.",
   "certificates.count": "{v} شهادة",
   "certificates.empty": "لا توجد شهادات بعد",
   "certificates.emptyHint": "ستظهر شهادة ملكيتك هنا بعد إصدارها من المنصة.",
@@ -3070,7 +3137,8 @@ export const ar: Record<string, string> = {
   "certificates.allTypes": "كل الأنواع",
   "certificates.ownership": "ملكية",
   "certificates.assignment": "تنازل",
-  "certificates.transferredNotice": "تم التنازل عن هذه الشهادة لمستثمر آخر. لم يعد المستند متاحاً للتنزيل.",
+  "certificates.transferredNotice":
+    "تم التنازل عن هذه الشهادة لمستثمر آخر. لم يعد المستند متاحاً للتنزيل.",
   "certificates.transferredLabel": "تم التنازل عنها",
   "certificates.noDocument": "المستند غير متاح",
   "certificates.remainingOwnership": "الملكية المتبقية",
@@ -3082,10 +3150,12 @@ export const ar: Record<string, string> = {
   "certificates.reference": "المرجع",
   "certificates.loading": "جارٍ تحميل الشهادات…",
   "adminCertificates.title": "شهادات الملكية",
-  "adminCertificates.subtitle": "أصدر مستندات الملكية، وسجّل التنازل الكامل أو الجزئي، وحافظ على سجل شهادات قابل للتدقيق.",
+  "adminCertificates.subtitle":
+    "أصدر مستندات الملكية، وسجّل التنازل الكامل أو الجزئي، وحافظ على سجل شهادات قابل للتدقيق.",
   "adminCertificates.issue": "إصدار شهادة",
   "adminCertificates.issueTitle": "إصدار شهادة ملكية",
-  "adminCertificates.issueHint": "ارفع المستند الموقّع لاستثمار ساري قائم. لا يمكن للمستثمر إنشاء الشهادات بنفسه.",
+  "adminCertificates.issueHint":
+    "ارفع المستند الموقّع لاستثمار ساري قائم. لا يمكن للمستثمر إنشاء الشهادات بنفسه.",
   "adminCertificates.selectInvestor": "المستثمر",
   "adminCertificates.selectInvestorHint": "ابحث بالاسم أو البريد أو رقم الحساب.",
   "adminCertificates.selectHolding": "الاستثمار",
@@ -3096,7 +3166,8 @@ export const ar: Record<string, string> = {
   "adminCertificates.notes": "ملاحظات",
   "adminCertificates.reference": "المرجع",
   "adminCertificates.file": "مستند الشهادة",
-  "adminCertificates.fileHint": "PDF أو PNG أو JPG أو WebP حتى 15 ميجابايت. يُتحقق من نوع الملف من محتواه.",
+  "adminCertificates.fileHint":
+    "PDF أو PNG أو JPG أو WebP حتى 15 ميجابايت. يُتحقق من نوع الملف من محتواه.",
   "adminCertificates.submit": "إصدار الشهادة",
   "adminCertificates.issuing": "جارٍ الإصدار…",
   "adminCertificates.issueSuccess": "تم إصدار الشهادة بنجاح",
@@ -3105,7 +3176,8 @@ export const ar: Record<string, string> = {
   "adminCertificates.invalidFile": "ملف غير مدعوم. استخدم PDF أو PNG أو JPG أو WebP.",
   "adminCertificates.transfer": "التنازل عن الملكية",
   "adminCertificates.transferTitle": "التنازل عن الملكية",
-  "adminCertificates.transferHint": "التنازل الكامل ينقل كل الملكية المتبقية. التنازل الجزئي ينقل الكمية التي تُدخلها فقط.",
+  "adminCertificates.transferHint":
+    "التنازل الكامل ينقل كل الملكية المتبقية. التنازل الجزئي ينقل الكمية التي تُدخلها فقط.",
   "adminCertificates.recipient": "المستثمر المستفيد",
   "adminCertificates.searchRecipient": "ابحث عن المستفيد بالاسم أو البريد أو رقم الحساب",
   "adminCertificates.transferType": "نوع التنازل",
@@ -3116,12 +3188,14 @@ export const ar: Record<string, string> = {
   "adminCertificates.transferDate": "تاريخ التنازل",
   "adminCertificates.assignmentNumber": "رقم شهادة التنازل",
   "adminCertificates.assignmentFile": "شهادة التنازل الموقّعة",
-  "adminCertificates.assignmentFileHint": "مستند التنازل الموقّع الذي يُسلَّم للمالك الجديد. مطلوب.",
+  "adminCertificates.assignmentFileHint":
+    "مستند التنازل الموقّع الذي يُسلَّم للمالك الجديد. مطلوب.",
   "adminCertificates.transferSubmit": "تسجيل التنازل",
   "adminCertificates.transferring": "جارٍ التسجيل…",
   "adminCertificates.transferSuccess": "تم تسجيل التنازل عن الملكية",
   "adminCertificates.transferError": "تعذّر تسجيل التنازل.",
-  "adminCertificates.fullTransferWarning": "يحتفظ المالك السابق بالسجل لكنه يفقد إمكانية الوصول إلى المستند.",
+  "adminCertificates.fullTransferWarning":
+    "يحتفظ المالك السابق بالسجل لكنه يفقد إمكانية الوصول إلى المستند.",
   "adminCertificates.changeStatus": "تغيير الحالة",
   "adminCertificates.reason": "السبب",
   "adminCertificates.statusSuccess": "تم تحديث حالة الشهادة",
@@ -3155,7 +3229,8 @@ export const ar: Record<string, string> = {
   "adminCertificates.issuedBy": "أصدرها",
   "adminCertificates.metadata": "البيانات الوصفية",
   "adminCertificates.transferredAway": "تم التنازل عنها",
-  "adminCertificates.transferredAwayHint": "يرى المالك السابق هذا السجل لكنه لا يستطيع فتح المستند.",
+  "adminCertificates.transferredAwayHint":
+    "يرى المالك السابق هذا السجل لكنه لا يستطيع فتح المستند.",
   "adminCertificates.openFailed": "تعذّر فتح مستند الشهادة.",
   "adminCertificates.statusActive": "سارية",
   "adminCertificates.statusDraft": "مسودة",
