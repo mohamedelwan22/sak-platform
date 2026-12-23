@@ -3,6 +3,7 @@ import { sendSuccess, sendError, sendNotFound } from "../../../common/responses/
 import { HttpStatus } from "../../../common/responses/http-status.js";
 import { AppError, ValidationError, NotFoundError } from "../../../lib/errors.js";
 import { MarketplaceService } from "../services/marketplace.service.js";
+import { goldUnitsService } from "../services/gold-units.service.js";
 import { auditService } from "../../audit/controllers/audit.controller.js";
 import { AuditActions } from "../../audit/constants/index.js";
 
@@ -216,4 +217,57 @@ export class MarketplaceController {
     sendError(res, "Delete not supported for marketplace", 405, "METHOD_NOT_ALLOWED");
     return Promise.resolve();
   }
+  async getGoldUnits(_req: Request, res: Response): Promise<void> {
+    try {
+      const catalogue = await goldUnitsService.getUnits();
+      sendSuccess(res, catalogue, "Gold units retrieved");
+    } catch {
+      sendError(res, "Failed to retrieve gold units");
+    }
+  }
+
+  async purchaseGoldUnit(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        sendNotFound(res, "User not found");
+        return;
+      }
+      const result = await goldUnitsService.purchase(userId as string, {
+        unit: req.body?.unit,
+        amountUsd: req.body?.amountUsd,
+      });
+      auditService
+        .logFromRequest(req, {
+          action: AuditActions.BUY_SAK_COMPLETED,
+          entityType: "order",
+          entityId: String((result.order as { id?: string }).id ?? ""),
+          newValues: { unit: result.gold_unit.key, net_usd: result.net_usd },
+          success: true,
+        })
+        .catch(() => {
+          /* audit is best-effort */
+        });
+      sendSuccess(res, result, "Gold unit purchase created", HttpStatus.CREATED);
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        sendError(res, err.message, 400, "VALIDATION_ERROR");
+        return;
+      }
+      if (err instanceof NotFoundError) {
+        sendError(res, err.message, 404, "NOT_FOUND");
+        return;
+      }
+      if (err instanceof AppError && err.statusCode === 400) {
+        sendError(res, err.message, 400, err.code);
+        return;
+      }
+      if (err instanceof AppError && err.statusCode === 503) {
+        sendError(res, err.message, 503, err.code);
+        return;
+      }
+      sendError(res, "Failed to create gold unit purchase");
+    }
+  }
+
 }
