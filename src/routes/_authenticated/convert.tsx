@@ -1,33 +1,149 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeftRight, ShoppingCart, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ShoppingCart,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  AlertTriangle,
+  CheckCircle2,
+  Store,
+} from "lucide-react";
 import { PortalShell } from "@/components/PortalShell";
-import { StatsCard, Spinner, EmptyState } from "@/components/shared/ui-kit";
+import { StatsCard } from "@/components/shared/ui-kit";
 import { useSession, useWallet } from "@/hooks/useAuth";
 import { fmtUSD, fmtSAK, fmtNum } from "@/lib/format";
 import { marketplaceApi } from "@/api/marketplace.api";
 import { profileApi } from "@/api/profile.api";
-import { investmentRequestsApi } from "@/api/phase04.api";
 import { goldQuery, configQuery, sakPrice } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/convert")({
   component: ConvertPage,
 });
 
-interface CatalogLand {
-  id: string;
-  title_ar: string;
-  price_per_sak_usd: number | null;
-  available_sak: number | string;
-  status: string;
-  asset_type: string;
-  country: string;
-  city: string;
-  expected_roi: number | null;
-  maturity_months: number | null;
+/** Purchase discount taken off the entered USD amount before the conversion. */
+const PURCHASE_DISCOUNT_PERCENT = 2;
+
+/**
+ * Premium over spot added to every gold unit price. Set to 0 for now — change
+ * it here and every unit card follows.
+ */
+const GOLD_UNIT_PREMIUM_PERCENT = 0;
+
+/**
+ * The marketplace only buys SAK against a land (POST /marketplace/buy needs a
+ * landId), so there is no gold-unit purchase path on the server yet. While this
+ * is false the conversion CTA stays inert instead of pretending the purchase
+ * went through.
+ */
+const GOLD_UNIT_PURCHASE_AVAILABLE = false;
+
+type GoldUnitKey = "lira" | "half_ounce" | "ounce" | "half_kilo" | "kilo";
+
+/** Weights are pure gold content in grams. */
+const GOLD_UNITS: Array<{ key: GoldUnitKey; grams: number; labelKey: string }> = [
+  { key: "lira", grams: 6.61, labelKey: "convert.unitLira" },
+  { key: "half_ounce", grams: 15.55, labelKey: "convert.unitHalfOunce" },
+  { key: "ounce", grams: 31.1, labelKey: "convert.unitOunce" },
+  { key: "half_kilo", grams: 500, labelKey: "convert.unitHalfKilo" },
+  { key: "kilo", grams: 1000, labelKey: "convert.unitKilo" },
+];
+
+const QUICK_AMOUNTS = [250, 500, 1200, 5000];
+
+/** Gold unit illustration: a coin for the lira, bars for the rest. */
+function GoldUnitArt({ kind }: { kind: GoldUnitKey }) {
+  return (
+    <svg viewBox="0 0 96 72" className="h-[72px] w-24" aria-hidden="true">
+      <defs>
+        <linearGradient id="gcu-face" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#F0DA92" />
+          <stop offset="0.5" stopColor="#C9A84C" />
+          <stop offset="1" stopColor="#9A7A2E" />
+        </linearGradient>
+        <linearGradient id="gcu-top" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#FBEBBE" />
+          <stop offset="0.5" stopColor="#E8C84E" />
+          <stop offset="1" stopColor="#C9A84C" />
+        </linearGradient>
+      </defs>
+      {kind === "lira" && (
+        <>
+          <ellipse cx="48" cy="66" rx="26" ry="4" fill="#0A0E1A" opacity="0.1" />
+          <circle cx="48" cy="34" r="28" fill="url(#gcu-face)" />
+          <circle
+            cx="48"
+            cy="34"
+            r="28"
+            fill="none"
+            stroke="#8A6C26"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+          <circle
+            cx="48"
+            cy="34"
+            r="22"
+            fill="none"
+            stroke="#8A6C26"
+            strokeOpacity="0.35"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M48 21.5l3.4 7.2 7.9.9-5.9 5.3 1.6 7.8-7-3.9-7 3.9 1.6-7.8-5.9-5.3 7.9-.9z"
+            fill="#7A5F22"
+            opacity="0.55"
+          />
+          <path
+            d="M48 24.5l2.6 5.5 6 .7-4.5 4 1.2 5.9-5.3-3-5.3 3 1.2-5.9-4.5-4 6-.7z"
+            fill="#F5E3AE"
+            opacity="0.75"
+          />
+        </>
+      )}
+      {kind === "half_ounce" && (
+        <>
+          <ellipse cx="48" cy="63" rx="26" ry="4" fill="#0A0E1A" opacity="0.1" />
+          <path d="M20 34h56v18a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="url(#gcu-face)" />
+          <path d="M26 20h56l-6 14H20z" fill="url(#gcu-top)" />
+          <path d="M20 34h56v4H20z" fill="#8A6C26" opacity="0.25" />
+        </>
+      )}
+      {kind === "ounce" && (
+        <>
+          <ellipse cx="48" cy="64" rx="32" ry="4.2" fill="#0A0E1A" opacity="0.1" />
+          <path d="M14 32h68v20a7 7 0 0 1-7 7H21a7 7 0 0 1-7-7z" fill="url(#gcu-face)" />
+          <path d="M22 15h60l-8 17H14z" fill="url(#gcu-top)" />
+          <path d="M14 32h68v4.5H14z" fill="#8A6C26" opacity="0.25" />
+        </>
+      )}
+      {kind === "half_kilo" && (
+        <>
+          <ellipse cx="48" cy="66" rx="36" ry="4.4" fill="#0A0E1A" opacity="0.1" />
+          <path d="M10 44h76v12a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z" fill="url(#gcu-face)" />
+          <path d="M17 30h70l-7 14H10z" fill="url(#gcu-top)" />
+          <path d="M18 40h60l-2 4H20z" fill="url(#gcu-face)" />
+          <path d="M22 26h62l-4 8H18z" fill="url(#gcu-top)" />
+          <path d="M10 44h76v4H10z" fill="#8A6C26" opacity="0.22" />
+        </>
+      )}
+      {kind === "kilo" && (
+        <>
+          <ellipse cx="48" cy="67" rx="38" ry="4.4" fill="#0A0E1A" opacity="0.1" />
+          <path d="M6 48h84v10a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#gcu-face)" />
+          <path d="M13 34h84l-7 14H6z" fill="url(#gcu-top)" />
+          <path d="M14 44h68l-2 4H16z" fill="url(#gcu-face)" />
+          <path d="M19 30h68l-5 10H14z" fill="url(#gcu-top)" />
+          <path d="M22 26h60l-3 6H19z" fill="url(#gcu-top)" />
+          <path d="M6 48h84v4H6z" fill="#8A6C26" opacity="0.22" />
+        </>
+      )}
+    </svg>
+  );
 }
 
 function ConvertPage() {
@@ -36,9 +152,9 @@ function ConvertPage() {
   const { data: wallet } = useWallet(userId);
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"buy" | "sell">("buy");
-  const [landId, setLandId] = useState("");
   const [holdingId, setHoldingId] = useState("");
   const [amount, setAmount] = useState("");
+  const [selectedUnit, setSelectedUnit] = useState<GoldUnitKey | null>(null);
   const [success, setSuccess] = useState<Record<string, unknown> | null>(null);
 
   const { data: gold } = useQuery(goldQuery);
@@ -66,10 +182,53 @@ function ConvertPage() {
 
   const price = livePrice ?? (catalog?.price != null ? Number(catalog.price) : null);
   const feePct = catalog?.sell_fee_percent != null ? Number(catalog.sell_fee_percent) : null;
-  const lands: CatalogLand[] = Array.isArray(catalog?.lands) ? catalog.lands : [];
   const availableHoldings = (Array.isArray(holdings) ? holdings : []).filter(
     (h: { status: string }) => h.status !== "sold",
   );
+
+  // Live gram price from the same gold feed that drives the SAK price.
+  const gramPriceUsd =
+    gold?.gram_price_usd != null && Number(gold.gram_price_usd) > 0
+      ? Number(gold.gram_price_usd)
+      : null;
+  const sakToGoldRatio =
+    config?.sak_to_gold_ratio != null && Number(config.sak_to_gold_ratio) > 0
+      ? Number(config.sak_to_gold_ratio)
+      : null;
+
+  const units = useMemo(
+    () =>
+      GOLD_UNITS.map((unit) => ({
+        ...unit,
+        priceUsd:
+          gramPriceUsd != null
+            ? unit.grams * gramPriceUsd * (1 + GOLD_UNIT_PREMIUM_PERCENT / 100)
+            : null,
+        sakEquivalent: sakToGoldRatio != null ? unit.grams / sakToGoldRatio : null,
+      })),
+    [gramPriceUsd, sakToGoldRatio],
+  );
+
+  const enteredUsd = Math.max(0, Number(amount) || 0);
+  const discountUsd = (enteredUsd * PURCHASE_DISCOUNT_PERCENT) / 100;
+  const netUsd = enteredUsd - discountUsd;
+  const netSak = price != null && price > 0 ? netUsd / price : null;
+
+  const pricedUnits = units.filter(
+    (u): u is (typeof units)[number] & { priceUsd: number } => u.priceUsd != null,
+  );
+  const cheapestUnit =
+    pricedUnits.length > 0
+      ? pricedUnits.reduce((min, u) => (u.priceUsd < min.priceUsd ? u : min), pricedUnits[0])
+      : null;
+  const isCovered = cheapestUnit != null && netUsd >= cheapestUnit.priceUsd;
+
+  // Selection falls back to the cheapest covered unit, so there is always a
+  // sensible target without an effect syncing state.
+  const activeUnit =
+    units.find(
+      (u) => u.key === selectedUnit && u.priceUsd != null && netUsd >= u.priceUsd,
+    ) ?? pricedUnits.find((u) => netUsd >= u.priceUsd);
 
   const qty = Math.max(0, Number(amount) || 0);
   const sellFee = mode === "sell" && feePct != null ? (qty * (price ?? 0) * feePct) / 100 : 0;
@@ -89,66 +248,33 @@ function ConvertPage() {
 
   const navigate = useNavigate();
   const mutation = useMutation({
-    mutationFn: async (): Promise<{ data: { data: Record<string, unknown> } }> => {
-      if (mode === "buy") {
-        if (!landId) throw new Error(t("_authenticatedConvert.k15"));
-        if (price == null || buyTotal <= 0) throw new Error(t("_authenticatedConvert.k16"));
-        return investmentRequestsApi.create({
-          landId,
-          amountUsd: buyTotal,
-          source: "marketplace",
-        });
-      }
-      return marketplaceApi.convert({
-        direction: mode,
+    mutationFn: async (): Promise<{ data: { data: Record<string, unknown> } }> =>
+      marketplaceApi.convert({
+        direction: "sell",
         sakAmount: amount,
         holdingId,
-      });
-    },
-    onSuccess: (res, variables) => {
-      if (mode === "buy") {
-        const created = res.data.data as { id: string };
-        toast.success(t("_authenticatedConvert.k17"));
-        queryClient.invalidateQueries({ queryKey: ["wallet"] });
-        queryClient.invalidateQueries({ queryKey: ["holdings"] });
-        queryClient.invalidateQueries({ queryKey: ["payment-requests"] });
-        navigate({ to: "/investment-requests/$id", params: { id: created.id } });
-      } else {
-        setSuccess(res.data.data ?? res.data);
-        toast.success(t("_authenticatedConvert.k18"));
-        queryClient.invalidateQueries({ queryKey: ["wallet"] });
-        queryClient.invalidateQueries({ queryKey: ["holdings"] });
-        queryClient.invalidateQueries({ queryKey: ["payment-requests"] });
-      }
+      }),
+    onSuccess: (res) => {
+      setSuccess(res.data.data ?? res.data);
+      toast.success(t("_authenticatedConvert.k18"));
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["holdings"] });
+      queryClient.invalidateQueries({ queryKey: ["payment-requests"] });
     },
     onError: (err: unknown) => {
       const e = err as { response?: { data?: { error?: { message?: string } } } };
       const msg = e?.response?.data?.error?.message || (err as Error)?.message || "";
-      if (mode === "buy") {
-        toast.error(
-          msg.includes("active investment request")
-            ? t("_authenticatedConvert.k19")
-            : msg.includes("Insufficient wallet SAK")
-              ? t("_authenticatedConvert.k20")
-              : msg || t("_authenticatedConvert.k21"),
-        );
-      } else {
-        toast.error(msg || t("_authenticatedConvert.k22"));
-      }
+      toast.error(msg || t("_authenticatedConvert.k22"));
     },
   });
 
-  function submit() {
+  function submitSell() {
     if (mutation.isPending) return;
     if (!qty || qty <= 0) {
       toast.error(t("_authenticatedConvert.k23"));
       return;
     }
-    if (mode === "buy" && !landId) {
-      toast.error(t("_authenticatedConvert.k24"));
-      return;
-    }
-    if (mode === "sell" && !holdingId) {
+    if (!holdingId) {
       toast.error(t("_authenticatedConvert.k25"));
       return;
     }
@@ -156,14 +282,22 @@ function ConvertPage() {
     mutation.mutate();
   }
 
-  const buyTotal = qty * (price ?? 0);
+  const buyCtaLabel =
+    enteredUsd <= 0
+      ? t("convert.ctaEnterAmount")
+      : !isCovered || !activeUnit
+        ? t("convert.ctaNotEnough")
+        : t("convert.ctaConvert", {
+            net: fmtUSD(netUsd),
+            unit: t(activeUnit.labelKey),
+            sak: fmtNum(activeUnit.sakEquivalent ?? 0, 1),
+          });
 
   return (
     <PortalShell title={t("_authenticatedConvert.k10")}>
       {success ? (
         <SuccessReceipt
           result={success}
-          mode={mode}
           price={price}
           onReset={() => {
             setSuccess(null);
@@ -207,8 +341,7 @@ function ConvertPage() {
                 }}
                 className={`flex-1 rounded-lg py-2.5 text-sm font-bold ${mode === "buy" ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground"}`}
               >
-                <ArrowDownToLine className="ms-1 inline h-4 w-4" />{" "}
-                {t("_authenticatedConvert.k10000")}
+                <ArrowDownToLine className="ms-1 inline h-4 w-4" /> {t("convert.directionBuy")}
               </button>
               <button
                 type="button"
@@ -218,60 +351,226 @@ function ConvertPage() {
                 }}
                 className={`flex-1 rounded-lg py-2.5 text-sm font-bold ${mode === "sell" ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground"}`}
               >
-                <ArrowUpFromLine className="ms-1 inline h-4 w-4" />{" "}
-                {t("_authenticatedConvert.k10001")}
+                <ArrowUpFromLine className="ms-1 inline h-4 w-4" /> {t("convert.directionSell")}
               </button>
             </div>
 
             {mode === "buy" ? (
               <>
-                <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  {t("_authenticatedConvert.k10000")}
+                <label
+                  htmlFor="convert-amount"
+                  className="mb-1 block text-xs font-semibold text-muted-foreground"
+                >
+                  {t("convert.amountUsd")}
                 </label>
-                <div className="mb-4">
-                  <select
-                    value={landId}
-                    onChange={(e) => setLandId(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-secondary/60 px-4 py-2.5 text-sm text-foreground outline-none focus:border-gold"
-                  >
-                    <option value="">{t("_authenticatedConvert.k10002")}</option>
-                    {lands.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.title_ar} {t("_authenticatedConvert.k10003")}{" "}
-                        {fmtNum(l.available_sak, 2)} SAK
-                      </option>
-                    ))}
-                  </select>
+                <div className="relative">
+                  <input
+                    id="convert-amount"
+                    type="number"
+                    min={0}
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0"
+                    className="num w-full rounded-xl border border-border bg-secondary/60 px-4 py-3 pe-16 text-lg font-bold text-foreground outline-none focus:border-gold"
+                  />
+                  <span className="pointer-events-none absolute inset-y-0 end-4 flex items-center text-xs font-semibold text-muted-foreground">
+                    USD
+                  </span>
                 </div>
-                <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  {t("_authenticatedConvert.k10001")}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="0"
-                  className="w-full rounded-xl border border-border bg-secondary/60 px-4 py-2.5 text-sm text-foreground outline-none focus:border-gold"
-                />
-                {qty > 0 && price != null && (
-                  <div className="mt-4 rounded-xl bg-secondary/60 p-4 text-sm">
-                    <div className="flex justify-between py-1">
-                      <span className="text-muted-foreground">{t("_authenticatedConvert.k1")}</span>
-                      <span className="num font-bold text-gold">{fmtUSD(buyTotal)}</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {QUICK_AMOUNTS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setAmount(String(value))}
+                      className={cn(
+                        "num rounded-full border px-3 py-1 text-xs font-semibold",
+                        Number(amount) === value
+                          ? "border-gold bg-gold/10 text-gold-deep"
+                          : "border-border text-muted-foreground",
+                      )}
+                    >
+                      ${fmtNum(value)}
+                    </button>
+                  ))}
+                  <span className="text-xs text-muted-foreground">
+                    {t("convert.quickAmountsNote")}
+                  </span>
+                </div>
+
+                <div className="mt-4 rounded-xl bg-secondary/60 p-4 text-sm">
+                  <div className="flex justify-between py-1">
+                    <span className="text-muted-foreground">{t("convert.enteredAmount")}</span>
+                    <span className="num font-bold text-foreground">{fmtUSD(enteredUsd)}</span>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span className="text-muted-foreground">
+                      {t("convert.purchaseDiscount")}{" "}
+                      <span className="num">{fmtNum(PURCHASE_DISCOUNT_PERCENT, 0)}%</span>
+                    </span>
+                    <span className="num font-semibold text-destructive">
+                      − {fmtUSD(discountUsd)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border/60 py-2">
+                    <span className="font-semibold text-foreground">
+                      {t("convert.netAfterDiscount")}
+                    </span>
+                    <span className="flex items-baseline gap-2">
+                      <span className="num text-lg font-bold text-gold">{fmtUSD(netUsd)}</span>
+                      {netSak != null && (
+                        <span className="num text-xs text-muted-foreground">
+                          {t("convert.netSak", { v: fmtNum(netSak, 2) })}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {cheapestUnit && enteredUsd > 0 && (
+                  <div
+                    className={cn(
+                      "mt-4 flex flex-wrap items-start gap-3 rounded-xl border p-4",
+                      isCovered ? "border-success/40 bg-success/10" : "border-warning/40 bg-warning/10",
+                    )}
+                  >
+                    {isCovered ? (
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          "text-sm font-bold",
+                          isCovered ? "text-success" : "text-warning",
+                        )}
+                      >
+                        {isCovered
+                          ? t("convert.statusEnoughTitle")
+                          : t("convert.statusNotEnoughTitle")}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {isCovered
+                          ? t("convert.statusEnoughBody", { net: fmtUSD(netUsd) })
+                          : t("convert.statusNotEnoughBody", {
+                              gap: fmtUSD(cheapestUnit.priceUsd - netUsd),
+                              unit: t(cheapestUnit.labelKey),
+                            })}
+                      </p>
                     </div>
-                    <div className="flex justify-between py-1">
-                      <span className="text-muted-foreground">{t("_authenticatedConvert.k2")}</span>
-                      <span className="num font-bold text-foreground">{fmtNum(qty, 2)} SAK</span>
-                    </div>
+                    {!isCovered && (
+                      <Link
+                        to="/marketplace"
+                        className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-foreground"
+                      >
+                        <Store className="ms-1 inline h-3.5 w-3.5" />
+                        {t("convert.buyAssetInstead")}
+                      </Link>
+                    )}
                   </div>
                 )}
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-foreground">
+                    {t("convert.goldUnitsTitle")}
+                  </p>
+                  {price != null && sakToGoldRatio != null && (
+                    <span className="num text-xs text-muted-foreground">
+                      {t("convert.sakPriceNote", {
+                        price: fmtUSD(price),
+                        g: fmtNum(sakToGoldRatio, 4),
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {units.map((unit) => {
+                    const covered = unit.priceUsd != null && netUsd >= unit.priceUsd;
+                    const isActive = activeUnit?.key === unit.key;
+                    return (
+                      <button
+                        key={unit.key}
+                        type="button"
+                        disabled={!covered}
+                        onClick={() => setSelectedUnit(unit.key)}
+                        className={cn(
+                          "rounded-xl border p-3 text-center transition",
+                          covered
+                            ? "border-border bg-card hover:border-gold"
+                            : "border-dashed border-border bg-secondary/40 opacity-60",
+                          isActive && "border-gold bg-gold/5 ring-1 ring-gold/40",
+                        )}
+                      >
+                        <div className="flex justify-center">
+                          <GoldUnitArt kind={unit.key} />
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-foreground">
+                          {t(unit.labelKey)}
+                        </p>
+                        <p className="num mt-1 text-sm font-bold text-gold">
+                          {unit.priceUsd != null ? fmtUSD(unit.priceUsd) : "…"}
+                        </p>
+                        {unit.sakEquivalent != null && (
+                          <p className="num text-[11px] text-muted-foreground">
+                            {fmtSAK(unit.sakEquivalent, 1)}
+                          </p>
+                        )}
+                        <span
+                          className={cn(
+                            "mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                            covered
+                              ? "bg-success/15 text-success"
+                              : "bg-warning/15 text-warning",
+                          )}
+                        >
+                          {covered ? (
+                            <>
+                              <CheckCircle2 className="h-3 w-3" />
+                              {t("convert.covered")}
+                            </>
+                          ) : unit.priceUsd != null ? (
+                            t("convert.short", { gap: fmtUSD(unit.priceUsd - netUsd) })
+                          ) : (
+                            "…"
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!GOLD_UNIT_PURCHASE_AVAILABLE || !isCovered || !activeUnit}
+                  className="bg-gold-gradient mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
+                >
+                  {buyCtaLabel}
+                </button>
+                {!GOLD_UNIT_PURCHASE_AVAILABLE && (
+                  <p className="mt-2 text-center text-xs text-muted-foreground">
+                    {t("convert.purchaseUnavailable")}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("sell");
+                    setSuccess(null);
+                  }}
+                  className="mt-4 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  <ArrowUpFromLine className="ms-1 inline h-3 w-3" />
+                  {t("convert.sellSecondaryNote")}
+                </button>
               </>
             ) : (
               <>
                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  {t("_authenticatedConvert.k10002")}
+                  {t("_authenticatedConvert.k3")}
                 </label>
                 <div className="mb-4">
                   <select
@@ -295,7 +594,7 @@ function ConvertPage() {
                   </select>
                 </div>
                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  {t("_authenticatedConvert.k10003")}
+                  {t("_authenticatedConvert.k10001")}
                 </label>
                 <input
                   type="number"
@@ -333,21 +632,17 @@ function ConvertPage() {
                     </div>
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  onClick={submitSell}
+                  disabled={mutation.isPending}
+                  className="bg-gold-gradient mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
+                >
+                  {mutation.isPending ? t("_authenticatedConvert.k27") : t("_authenticatedConvert.k29")}
+                </button>
               </>
             )}
-
-            <button
-              type="button"
-              onClick={submit}
-              disabled={mutation.isPending}
-              className="bg-gold-gradient mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
-            >
-              {mutation.isPending
-                ? t("_authenticatedConvert.k27")
-                : mode === "buy"
-                  ? t("_authenticatedConvert.k28")
-                  : t("_authenticatedConvert.k29")}
-            </button>
           </div>
         </>
       )}
@@ -357,12 +652,10 @@ function ConvertPage() {
 
 function SuccessReceipt({
   result,
-  mode,
   price,
   onReset,
 }: {
   result: Record<string, unknown>;
-  mode: "buy" | "sell";
   price: number | null;
   onReset: () => void;
 }) {
@@ -384,12 +677,8 @@ function SuccessReceipt({
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/15">
         <ArrowLeftRight className="h-7 w-7 text-success" />
       </div>
-      <h2 className="text-lg font-bold text-foreground">
-        {mode === "buy" ? t("_authenticatedConvert.k30") : t("_authenticatedConvert.k31")}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {mode === "buy" ? t("_authenticatedConvert.k32") : t("_authenticatedConvert.k33")}
-      </p>
+      <h2 className="text-lg font-bold text-foreground">{t("_authenticatedConvert.k31")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("_authenticatedConvert.k33")}</p>
 
       <div className="mx-auto mt-6 max-w-sm space-y-2 rounded-xl bg-secondary/60 p-4 text-sm">
         {sakQty != null && (
