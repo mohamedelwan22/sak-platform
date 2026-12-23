@@ -226,9 +226,8 @@ function ConvertPage() {
   // Selection falls back to the cheapest covered unit, so there is always a
   // sensible target without an effect syncing state.
   const activeUnit =
-    units.find(
-      (u) => u.key === selectedUnit && u.priceUsd != null && netUsd >= u.priceUsd,
-    ) ?? pricedUnits.find((u) => netUsd >= u.priceUsd);
+    units.find((u) => u.key === selectedUnit && u.priceUsd != null && netUsd >= u.priceUsd) ??
+    pricedUnits.find((u) => netUsd >= u.priceUsd);
 
   const qty = Math.max(0, Number(amount) || 0);
   const sellFee = mode === "sell" && feePct != null ? (qty * (price ?? 0) * feePct) / 100 : 0;
@@ -432,7 +431,9 @@ function ConvertPage() {
                   <div
                     className={cn(
                       "mt-4 flex flex-wrap items-start gap-3 rounded-xl border p-4",
-                      isCovered ? "border-success/40 bg-success/10" : "border-warning/40 bg-warning/10",
+                      isCovered
+                        ? "border-success/40 bg-success/10"
+                        : "border-warning/40 bg-warning/10",
                     )}
                   >
                     {isCovered ? (
@@ -473,9 +474,7 @@ function ConvertPage() {
                 )}
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-foreground">
-                    {t("convert.goldUnitsTitle")}
-                  </p>
+                  <p className="text-sm font-bold text-foreground">{t("convert.goldUnitsTitle")}</p>
                   {price != null && sakToGoldRatio != null && (
                     <span className="num text-xs text-muted-foreground">
                       {t("convert.sakPriceNote", {
@@ -507,9 +506,7 @@ function ConvertPage() {
                         <div className="flex justify-center">
                           <GoldUnitArt kind={unit.key} />
                         </div>
-                        <p className="mt-1 text-xs font-bold text-foreground">
-                          {t(unit.labelKey)}
-                        </p>
+                        <p className="mt-1 text-xs font-bold text-foreground">{t(unit.labelKey)}</p>
                         <p className="num mt-1 text-sm font-bold text-gold">
                           {unit.priceUsd != null ? fmtUSD(unit.priceUsd) : "…"}
                         </p>
@@ -521,9 +518,7 @@ function ConvertPage() {
                         <span
                           className={cn(
                             "mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold",
-                            covered
-                              ? "bg-success/15 text-success"
-                              : "bg-warning/15 text-warning",
+                            covered ? "bg-success/15 text-success" : "bg-warning/15 text-warning",
                           )}
                         >
                           {covered ? (
@@ -639,7 +634,9 @@ function ConvertPage() {
                   disabled={mutation.isPending}
                   className="bg-gold-gradient mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
                 >
-                  {mutation.isPending ? t("_authenticatedConvert.k27") : t("_authenticatedConvert.k29")}
+                  {mutation.isPending
+                    ? t("_authenticatedConvert.k27")
+                    : t("_authenticatedConvert.k29")}
                 </button>
               </>
             )}
