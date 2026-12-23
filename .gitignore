@@ -79,3 +79,22 @@ whole-project/
 /server/.env
 /server/.env.production
 
+
+# local QA artefacts
+/*.png
+/*.yml
+/*.txt
+/test_*.cjs
+/test_*.js
+/test_results.json
+/cert-response.json
+/backups/
+/.playwright-mcp/
+/.kilo/
+/.superpowers/
+/.agents/
+/server/*.txt
+/server/tmp_dbg.cjs
+/server/check_schema.js
+/server/cert-diff.*
+/server/scripts/qa_tmp/
