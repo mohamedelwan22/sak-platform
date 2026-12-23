@@ -1728,6 +1728,12 @@ export const en: Record<string, string> = {
   "convert.unitOunce": "Ounce",
   "convert.unitHalfKilo": "Half kilo",
   "convert.unitKilo": "Kilo",
+  "convert.ctaBuy": "Convert {net} into {unit}",
+  "convert.purchasePending":
+    "Your {unit} purchase request was created — complete the payment to add {sak} SAK to your wallet.",
+  "convert.purchaseError": "Could not create the purchase request",
+  "convert.paymentRequestNote":
+    "Payment request {id} — follow the payment instructions to complete it.",
   "dashboard.m1": "{v} active holdings",
   "dashboard.m2": "= {v} g of gold",
   "dashboard.m3": " (in {v} days)",
