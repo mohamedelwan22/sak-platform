@@ -5,17 +5,22 @@ export const en: Record<string, string> = {
   "about.k2": "We make real-asset investing accessible to everyone",
   "about.k3": "Gold bars",
   "about.k4": "About us — SAK100",
-  "about.k5": "SAK100 is a digital investment platform offering documented ownership in real assets via SAK units linked to the gold price.",
+  "about.k5":
+    "SAK100 is a digital investment platform offering documented ownership in real assets via SAK units linked to the gold price.",
   "about.k6": "About us — SAK100",
   "about.k7": "A real-asset investment platform backed by gold.",
   "about.k8": "Security first",
-  "about.k9": "Full legal documentation for every asset, with bank-grade protection for your data and funds.",
+  "about.k9":
+    "Full legal documentation for every asset, with bank-grade protection for your data and funds.",
   "about.k10": "Full transparency",
-  "about.k11": "Every number you see is calculated live from real sources — no fake figures, no vague promises.",
+  "about.k11":
+    "Every number you see is calculated live from real sources — no fake figures, no vague promises.",
   "about.k12": "Gold stability",
-  "about.k13": "Linking SAK's value to gold protects your investment from currency volatility and inflation.",
+  "about.k13":
+    "Linking SAK's value to gold protects your investment from currency volatility and inflation.",
   "about.k14": "Real liquidity",
-  "about.k15": "After the maturity period you can sell your share on the internal market to other investors.",
+  "about.k15":
+    "After the maturity period you can sell your share on the internal market to other investors.",
   "assetslandId.k1": "About this asset",
   "assetslandId.k2": "Units sold",
   "assetslandId.k3": "Photo gallery",
@@ -31,11 +36,13 @@ export const en: Record<string, string> = {
   "assetslandId.k13": "Total units",
   "assetslandId.k14": "Location maps",
   "assetslandId.k15": "Asset details — SAK100",
-  "assetslandId.k16": "Investment asset details: area, expected ROI, maturity period, and available units.",
+  "assetslandId.k16":
+    "Investment asset details: area, expected ROI, maturity period, and available units.",
   "assetslandId.k17": "Investment",
   "assetslandId.k18": "Live pricing is currently unavailable",
   "assetslandId.k19": "Investment request sent successfully",
-  "assetslandId.k20": "You already have an active request for this asset — track it on the investment requests page",
+  "assetslandId.k20":
+    "You already have an active request for this asset — track it on the investment requests page",
   "assetslandId.k21": "Failed to send the investment request",
   "assetslandId.k22": "Sending request…",
   "assetslandId.k23": "Send investment request",
@@ -84,7 +91,8 @@ export const en: Record<string, string> = {
   "auth.k10": "Investor / Client",
   "auth.k11": "Create an account to invest, manage your portfolio, and track your assets.",
   "auth.k12": "Broker",
-  "auth.k13": "Create a broker account to submit your application and manage clients and investments after approval.",
+  "auth.k13":
+    "Create a broker account to submit your application and manage clients and investments after approval.",
   "auth.k14": "Please fill in all fields",
   "auth.k15": "Invalid credentials",
   "auth.k16": "Account temporarily locked",
@@ -152,7 +160,8 @@ export const en: Record<string, string> = {
   "brokerbrokerIndex.k20": "Viewing requests",
   "brokerbrokerIndex.k21": "Booking requests",
   "brokerbrokerIndex.k22": "No requests assigned to you",
-  "brokerbrokerIndex.k23": "When a client's investment request is assigned to you, it will appear here immediately.",
+  "brokerbrokerIndex.k23":
+    "When a client's investment request is assigned to you, it will appear here immediately.",
   "brokerbrokerIndex.k24": "Suspended",
   "brokerbrokerIndex.k25": "Asset",
   "brokerbrokerIndex.k26": "Client",
@@ -171,7 +180,8 @@ export const en: Record<string, string> = {
   "brokerInvestment-requests.k1": "Assigned investment requests",
   "brokerInvestment-requests.k2": "Assigned investment requests",
   "brokerInvestment-requests.k3": "No requests assigned to you",
-  "brokerInvestment-requests.k4": "When a client's investment request is assigned to you, it will appear here with its status.",
+  "brokerInvestment-requests.k4":
+    "When a client's investment request is assigned to you, it will appear here with its status.",
   "brokerInvestment-requests.k5": "All",
   "brokerInvestment-requests.k6": "New",
   "brokerInvestment-requests.k7": "Under review",
@@ -240,30 +250,39 @@ export const en: Record<string, string> = {
   "contact.k6": "We're here to help",
   "contact.k7": "Send your inquiry and our team will reply as soon as possible.",
   "contact.k8": "Contact us — SAK100",
-  "contact.k9": "The SAK100 team is ready to answer your questions about investing and the platform.",
+  "contact.k9":
+    "The SAK100 team is ready to answer your questions about investing and the platform.",
   "contact.k10": "Contact us — SAK100",
   "contact.k11": "Contact the SAK100 team.",
   "contact.k12": "Your message has been sent",
   "faq.k1": "Help center",
   "faq.k2": "FAQ",
   "faq.k3": "FAQ — SAK100",
-  "faq.k4": "Answers to the most common questions about SAK units, investing, withdrawals, and returns.",
+  "faq.k4":
+    "Answers to the most common questions about SAK units, investing, withdrawals, and returns.",
   "faq.k5": "FAQ — SAK100",
   "faq.k6": "Everything you need to know about investing through SAK100.",
   "faq.k7": "What is a SAK unit?",
-  "faq.k8": "SAK is an internal digital ownership unit equal to 0.1 gram of gold. When you buy SAK units in a specific plot, you own a real, documented share of that asset.",
+  "faq.k8":
+    "SAK is an internal digital ownership unit equal to 0.1 gram of gold. When you buy SAK units in a specific plot, you own a real, documented share of that asset.",
   "faq.k9": "Is SAK a cryptocurrency?",
-  "faq.k10": "No. SAK is not a cryptocurrency and is not traded outside the platform — it is an internal bookkeeping unit representing real ownership linked to the gold price.",
+  "faq.k10":
+    "No. SAK is not a cryptocurrency and is not traded outside the platform — it is an internal bookkeeping unit representing real ownership linked to the gold price.",
   "faq.k11": "How is the SAK unit price calculated?",
-  "faq.k12": "The price is always dynamic: the global gold gram price × 0.1. There are no fixed prices, and the price updates periodically.",
+  "faq.k12":
+    "The price is always dynamic: the global gold gram price × 0.1. There are no fixed prices, and the price updates periodically.",
   "faq.k13": "When can I sell my share?",
-  "faq.k14": "After the maturity period ends (12 months for land, up to 36 months for hotels and resorts) you can request to sell your share on the internal market.",
+  "faq.k14":
+    "After the maturity period ends (12 months for land, up to 36 months for hotels and resorts) you can request to sell your share on the internal market.",
   "faq.k15": "How do I withdraw my money?",
-  "faq.k16": "Submit a withdrawal request from your wallet; the amount is returned via the same method you deposited with (AML policy) after admin approval.",
+  "faq.k16":
+    "Submit a withdrawal request from your wallet; the amount is returned via the same method you deposited with (AML policy) after admin approval.",
   "faq.k17": "Is the investment guaranteed?",
-  "faq.k18": "No investment is risk-free. However, tying value to gold and the full legal documentation of assets significantly reduce risk. Read each asset details and risk level before investing.",
+  "faq.k18":
+    "No investment is risk-free. However, tying value to gold and the full legal documentation of assets significantly reduce risk. Read each asset details and risk level before investing.",
   "faq.k19": "What are the platform fees?",
-  "faq.k20": "There are no fees on direct purchases from the platform. When selling your share on the internal market, a 2% fee is deducted from the sale value (seller only).",
+  "faq.k20":
+    "There are no fees on direct purchases from the platform. When selling your share on the internal market, a 2% fee is deducted from the sale value (seller only).",
   "home.k1": "real assets",
   "home.k2": "Expected ROI",
   "home.k3": "Maturity period",
@@ -281,21 +300,26 @@ export const en: Record<string, string> = {
   "home.k15": "Gold equivalent",
   "home.k16": "SAK unit price now",
   "home.k17": "SAK100 — Invest in real assets backed by gold",
-  "home.k18": "Own documented shares in farmland and hotels with SAK units linked to the gold price. Start with small amounts and full transparency.",
-  "home.k19": "Every SAK unit equals 0.1 gram of gold and represents a documented share in real land or assets. Invest small, track your portfolio live, and sell your share after maturity.",
+  "home.k18":
+    "Own documented shares in farmland and hotels with SAK units linked to the gold price. Start with small amounts and full transparency.",
+  "home.k19":
+    "Every SAK unit equals 0.1 gram of gold and represents a documented share in real land or assets. Invest small, track your portfolio live, and sell your share after maturity.",
   "home.k20": "Start investing now",
   "home.k21": "Register and verify your identity",
   "home.k22": "Create your account and complete identity verification (KYC) in minutes.",
   "home.k23": "Deposit and convert to SAK",
-  "home.k24": "Your deposit is instantly converted to SAK units at the gold price at approval time.",
+  "home.k24":
+    "Your deposit is instantly converted to SAK units at the gold price at approval time.",
   "home.k25": "Invest and track your returns",
-  "home.k26": "Choose your asset, buy your share, and track your portfolio value live until maturity.",
+  "home.k26":
+    "Choose your asset, buy your share, and track your portfolio value live until maturity.",
   "projects.k1": "Investment opportunities",
   "projects.k2": "Projects & assets",
   "projects.k3": "Every asset is legally documented and divided into SAK units you can own.",
   "projects.k4": "No projects available right now",
   "projects.k5": "Projects & assets — SAK100",
-  "projects.k6": "Browse investment projects, land, and assets available for investment with gold-linked SAK units.",
+  "projects.k6":
+    "Browse investment projects, land, and assets available for investment with gold-linked SAK units.",
   "projects.k7": "Projects & assets — SAK100",
   "projects.k8": "Browse investment opportunities in documented real assets.",
   "_authenticatedAdminAudit-log.k1": "Audit log",
@@ -308,7 +332,8 @@ export const en: Record<string, string> = {
   "_authenticatedAdminBroker-applications.k3": "Broker applications",
   "_authenticatedAdminBroker-applications.k4": "Search by name, email, or phone",
   "_authenticatedAdminBroker-applications.k5": "No membership applications",
-  "_authenticatedAdminBroker-applications.k6": "When a user submits a broker application, it will appear here.",
+  "_authenticatedAdminBroker-applications.k6":
+    "When a user submits a broker application, it will appear here.",
   "_authenticatedAdminBroker-applications.k7": "e.g. Incomplete documents",
   "_authenticatedAdminBroker-applications.k8": "All",
   "_authenticatedAdminBroker-applications.k9": "Under review",
@@ -455,7 +480,8 @@ export const en: Record<string, string> = {
   "_authenticatedAdminGold.k16": "Source",
   "_authenticatedAdminGold.k17": "No prices yet",
   "_authenticatedAdminGold.k18": "Price refreshed from the provider",
-  "_authenticatedAdminGold.k19": "Manual pricing applied — the action has been recorded in the audit log",
+  "_authenticatedAdminGold.k19":
+    "Manual pricing applied — the action has been recorded in the audit log",
   "_authenticatedAdminGold.k20": "Price registered",
   "_authenticatedAdminGold.k21": "Record deleted",
   "_authenticatedAdminGold.k22": "Refreshing…",
@@ -546,10 +572,12 @@ export const en: Record<string, string> = {
   "_authenticatedAdminInvestment-requestsid.k35": "Mark as failed",
   "_authenticatedAdminInvestment-requestsid.k36": "Payment confirmed",
   "_authenticatedAdminInvestment-requestsid.k37": "Cannot confirm payment in the current state",
-  "_authenticatedAdminInvestment-requestsid.k38": "Payment proof rejected and the investor notified",
+  "_authenticatedAdminInvestment-requestsid.k38":
+    "Payment proof rejected and the investor notified",
   "_authenticatedAdminInvestment-requestsid.k39": "Failed to reject the payment proof",
   "_authenticatedAdminInvestment-requestsid.k40": "Request updated",
-  "_authenticatedAdminInvestment-requestsid.k41": "This transition is not allowed for the current state",
+  "_authenticatedAdminInvestment-requestsid.k41":
+    "This transition is not allowed for the current state",
   "_authenticatedAdminInvestment-requestsid.k42": "Failed to update the request",
   "_authenticatedAdminInvestment-requestsid.k43": "Approve",
   "_authenticatedAdminInvestment-requestsid.k44": "Investment request created",
@@ -1011,7 +1039,8 @@ export const en: Record<string, string> = {
   "_authenticatedAsset-allocation.k6": "Allocation by asset type",
   "_authenticatedAsset-allocation.k7": "Asset allocation",
   "_authenticatedAsset-allocation.k8": "No asset allocation yet",
-  "_authenticatedAsset-allocation.k9": "When you buy SAK on the market, your investment breakdown across real assets, projects, and asset types will appear here.",
+  "_authenticatedAsset-allocation.k9":
+    "When you buy SAK on the market, your investment breakdown across real assets, projects, and asset types will appear here.",
   "_authenticatedAsset-allocation.k10": "Total SAK",
   "_authenticatedAsset-allocation.k11": "Units allocated to assets",
   "_authenticatedAsset-allocation.k12": "Current value",
@@ -1028,7 +1057,8 @@ export const en: Record<string, string> = {
   "_authenticatedAsset-allocation.k23": "Residential villa",
   "_authenticatedAsset-allocation.k24": "At the gold price",
   "_authenticatedAsset-allocation.k25": "Asset",
-  "_authenticatedAsset-allocation.k26": "Your investment is entirely in one asset — full allocation to this asset.",
+  "_authenticatedAsset-allocation.k26":
+    "Your investment is entirely in one asset — full allocation to this asset.",
   "_authenticatedAsset-allocation.k27": "No allocation data.",
   "_authenticatedAsset-allocation.k28": "Asset",
   "_authenticatedCertificates.k1": "Generate new certificate",
@@ -1057,9 +1087,11 @@ export const en: Record<string, string> = {
   "_authenticatedConvert.k14": "Deducted from the gross sale",
   "_authenticatedConvert.k15": "Choose the asset you want to buy SAK from",
   "_authenticatedConvert.k16": "Live pricing is currently unavailable",
-  "_authenticatedConvert.k17": "Investment request sent — please review it on the investment requests page",
+  "_authenticatedConvert.k17":
+    "Investment request sent — please review it on the investment requests page",
   "_authenticatedConvert.k18": "Sell order created successfully",
-  "_authenticatedConvert.k19": "You already have an active request for this asset — track it on the investment requests page",
+  "_authenticatedConvert.k19":
+    "You already have an active request for this asset — track it on the investment requests page",
   "_authenticatedConvert.k20": "Insufficient SAK balance in your wallet to complete this operation",
   "_authenticatedConvert.k21": "An error occurred while sending the investment request",
   "_authenticatedConvert.k22": "An error occurred while executing the operation",
@@ -1072,8 +1104,10 @@ export const en: Record<string, string> = {
   "_authenticatedConvert.k29": "Create sell order",
   "_authenticatedConvert.k30": "Converted to SAK successfully",
   "_authenticatedConvert.k31": "Sell order created successfully",
-  "_authenticatedConvert.k32": "SAK has been added to your wallet and linked to the chosen real asset.",
-  "_authenticatedConvert.k33": "Your request is under review — you will be notified when the conversion completes.",
+  "_authenticatedConvert.k32":
+    "SAK has been added to your wallet and linked to the chosen real asset.",
+  "_authenticatedConvert.k33":
+    "Your request is under review — you will be notified when the conversion completes.",
   "_authenticatedDashboard.k1": "Portfolio growth",
   "_authenticatedDashboard.k2": "Recent transactions",
   "_authenticatedDashboard.k3": "No transactions yet",
@@ -1085,12 +1119,14 @@ export const en: Record<string, string> = {
   "_authenticatedDashboard.k9": "Units invested",
   "_authenticatedDashboard.k10": "SAK price now",
   "_authenticatedDashboard.k11": "No data yet",
-  "_authenticatedDashboard.k12": "Your wallet activity will appear here after your first deposit or investment",
+  "_authenticatedDashboard.k12":
+    "Your wallet activity will appear here after your first deposit or investment",
   "_authenticatedDashboard.k13": "No active investments yet",
   "_authenticatedDashboard.k14": "You have not invested yet",
   "_authenticatedDashboard.k15": "Browse available assets and make your first investment",
   "_authenticatedDashboard.k16": "Identity verification under review",
-  "_authenticatedDashboard.k17": "Complete identity verification (KYC) to enable deposits and investing",
+  "_authenticatedDashboard.k17":
+    "Complete identity verification (KYC) to enable deposits and investing",
   "_authenticatedDashboard.k18": "Value",
   "_authenticatedDashboard.k19": "Asset",
   "_authenticatedDashboard.k20": "Deposit",
@@ -1116,7 +1152,8 @@ export const en: Record<string, string> = {
   "_authenticatedInvestment-requestsidpayment.k11": "Card",
   "_authenticatedInvestment-requestsidpayment.k12": "Wallet",
   "_authenticatedInvestment-requestsidpayment.k13": "Attach the payment proof first",
-  "_authenticatedInvestment-requestsidpayment.k14": "Payment proof uploaded — it will be reviewed by administration",
+  "_authenticatedInvestment-requestsidpayment.k14":
+    "Payment proof uploaded — it will be reviewed by administration",
   "_authenticatedInvestment-requestsidpayment.k15": "Failed to upload the proof",
   "_authenticatedInvestment-requestsidpayment.k16": "Asset",
   "_authenticatedInvestment-requestsidpayment.k17": "Choose a proof file (image or PDF — max 5MB)",
@@ -1152,7 +1189,8 @@ export const en: Record<string, string> = {
   "_authenticatedInvestment-requestsid.k27": "Bank transfer",
   "_authenticatedInvestment-requestsid.k28": "Re-upload payment proof",
   "_authenticatedInvestment-requestsid.k29": "Go to payment",
-  "_authenticatedInvestment-requestsid.k30": "Are you sure you want to cancel this investment request?",
+  "_authenticatedInvestment-requestsid.k30":
+    "Are you sure you want to cancel this investment request?",
   "_authenticatedInvestment-requestsid.k31": "Cancelling…",
   "_authenticatedInvestment-requestsid.k32": "Cancel request",
   "_authenticatedInvestment-requests.k1": "Direct investment",
@@ -1166,7 +1204,8 @@ export const en: Record<string, string> = {
   "_authenticatedInvestment-requests.k9": "Cancelled",
   "_authenticatedInvestment-requests.k10": "No requests with this status",
   "_authenticatedInvestment-requests.k11": "No investment requests yet",
-  "_authenticatedInvestment-requests.k12": "Start by submitting your first investment request from the assets page",
+  "_authenticatedInvestment-requests.k12":
+    "Start by submitting your first investment request from the assets page",
   "_authenticatedInvestment-requests.k13": "Asset",
   "_authenticatedKyc.k1": "✓ Your identity is verified",
   "_authenticatedKyc.k2": "Your request is under review",
@@ -1234,10 +1273,13 @@ export const en: Record<string, string> = {
   "_authenticatedMarketplace.k44": "Not available",
   "_authenticatedMarketplace.k45": "Select an asset to buy",
   "_authenticatedMarketplace.k46": "Live pricing is currently unavailable",
-  "_authenticatedMarketplace.k47": "Investment request sent — please review it on the investment requests page",
+  "_authenticatedMarketplace.k47":
+    "Investment request sent — please review it on the investment requests page",
   "_authenticatedMarketplace.k48": "Failed to send the investment request",
-  "_authenticatedMarketplace.k49": "You already have an active request for this asset — track it on the investment requests page",
-  "_authenticatedMarketplace.k50": "Insufficient SAK balance in your wallet to complete this operation",
+  "_authenticatedMarketplace.k49":
+    "You already have an active request for this asset — track it on the investment requests page",
+  "_authenticatedMarketplace.k50":
+    "Insufficient SAK balance in your wallet to complete this operation",
   "_authenticatedMarketplace.k51": "Asset",
   "_authenticatedMarketplace.k52": "Sending…",
   "_authenticatedMarketplace.k53": "Send investment request",
@@ -1276,7 +1318,8 @@ export const en: Record<string, string> = {
   "_authenticatedPayment-methods.k24": "Method holder name (optional)",
   "_authenticatedPayment-methods.k25": "Name",
   "_authenticatedPayment-methods.k26": "No payment methods",
-  "_authenticatedPayment-methods.k27": "Add a card or bank account to use for withdrawals and deposits.",
+  "_authenticatedPayment-methods.k27":
+    "Add a card or bank account to use for withdrawals and deposits.",
   "_authenticatedPayment-methods.k28": "Delete",
   "_authenticatedPayment-methods.k29": "Bank transfer",
   "_authenticatedPayment-methods.k30": "Card",
@@ -1312,16 +1355,21 @@ export const en: Record<string, string> = {
   "_authenticatedPerformance.k15": "Total SAK owned",
   "_authenticatedPerformance.k16": "Not enough historical data yet",
   "_authenticatedPerformance.k17": "No realized returns yet",
-  "_authenticatedPerformance.k18": "Realized amounts will appear here as distributions complete on your investments.",
+  "_authenticatedPerformance.k18":
+    "Realized amounts will appear here as distributions complete on your investments.",
   "_authenticatedPerformance.k19": "No returns history yet",
-  "_authenticatedPerformance.k20": "Once distributions mature, you will find them here with the distribution period and asset.",
+  "_authenticatedPerformance.k20":
+    "Once distributions mature, you will find them here with the distribution period and asset.",
   "_authenticatedPerformance.k21": "No assets yet",
-  "_authenticatedPerformance.k22": "When you buy SAK on the market, each asset performance breakdown appears here.",
+  "_authenticatedPerformance.k22":
+    "When you buy SAK on the market, each asset performance breakdown appears here.",
   "_authenticatedPerformance.k23": "Unrealized gain",
   "_authenticatedPerformance.k24": "Unrealized loss",
   "_authenticatedPerformance.k25": "Currently at break-even",
-  "_authenticatedPerformance.k26": "Only one valuation point so far — the chart starts once there are two or more.",
-  "_authenticatedPerformance.k27": "As price valuation points accumulate over time, your portfolio performance will be charted here.",
+  "_authenticatedPerformance.k26":
+    "Only one valuation point so far — the chart starts once there are two or more.",
+  "_authenticatedPerformance.k27":
+    "As price valuation points accumulate over time, your portfolio performance will be charted here.",
   "_authenticatedPerformance.k28": "Portfolio value",
   "_authenticatedPortfolio.k1": "Asset allocation",
   "_authenticatedPortfolio.k2": "Profit/Loss",
@@ -1367,7 +1415,8 @@ export const en: Record<string, string> = {
   "_authenticatedReal-assets.k4": "Maturity date",
   "_authenticatedReal-assets.k5": "Linked assets",
   "_authenticatedReal-assets.k6": "No real assets yet",
-  "_authenticatedReal-assets.k7": "When you buy SAK on the market, you will see the real estate assets backing your investments, their locations, and current value.",
+  "_authenticatedReal-assets.k7":
+    "When you buy SAK on the market, you will see the real estate assets backing your investments, their locations, and current value.",
   "_authenticatedReal-assets.k8": "Number of assets",
   "_authenticatedReal-assets.k9": "Assets backing your investment",
   "_authenticatedReal-assets.k10": "Total SAK",
@@ -1422,7 +1471,8 @@ export const en: Record<string, string> = {
   "_authenticatedSak-gold.k17": "Sell fee",
   "_authenticatedSak-gold.k18": "on the secondary market",
   "_authenticatedSak-gold.k19": "No price history yet",
-  "_authenticatedSak-gold.k20": "Gold history is added automatically with every global price update.",
+  "_authenticatedSak-gold.k20":
+    "Gold history is added automatically with every global price update.",
   "_authenticatedSak-gold.k21": "Gold API (live)",
   "_authenticatedSak-gold.k22": "Last cached price",
   "_authenticatedSak-gold.k23": "Last recorded price",
@@ -1501,14 +1551,16 @@ export const en: Record<string, string> = {
   "_authenticatedSettings.k63": "Passwords do not match",
   "_authenticatedSettings.k64": "Password changed; other devices have been signed out",
   "_authenticatedSettings.k65": "Session ended",
-  "_authenticatedSettings.k66": "You will be signed out of all devices including this one. Continue?",
+  "_authenticatedSettings.k66":
+    "You will be signed out of all devices including this one. Continue?",
   "_authenticatedSettings.k67": "Changing…",
   "_authenticatedSettings.k68": "Change password",
   "_authenticatedSettings.k69": "Working…",
   "_authenticatedSettings.k70": "Sign out everywhere",
   "_authenticatedSettings.k71": "Unknown device",
   "_authenticatedSettings.k72": "End this session?",
-  "_authenticatedSettings.k73": "Your verification request was rejected — please resubmit with clear documents.",
+  "_authenticatedSettings.k73":
+    "Your verification request was rejected — please resubmit with clear documents.",
   "_authenticatedSettings.k74": "Go to verification",
   "_authenticatedSettings.k75": "Continue verification request",
   "_authenticatedSettings.k76": "Failed to update the preference",
@@ -1517,7 +1569,8 @@ export const en: Record<string, string> = {
   "_authenticatedSupport.k3": "Brief description of the inquiry",
   "_authenticatedSupport.k4": "Explain the problem or inquiry in detail…",
   "_authenticatedSupport.k5": "No tickets yet",
-  "_authenticatedSupport.k6": "Create a support ticket and its history and team replies will appear here.",
+  "_authenticatedSupport.k6":
+    "Create a support ticket and its history and team replies will appear here.",
   "_authenticatedSupport.k7": "Write your reply…",
   "_authenticatedSupport.k8": "General inquiry",
   "_authenticatedSupport.k9": "Deposit",
@@ -1629,7 +1682,7 @@ export const en: Record<string, string> = {
   "brokerCommissions.m1": "Withdraw approved commissions ({v})",
   "home.m1": "View all ←",
   "adminBrokers.m1": " — {v} suspended",
-  "common.confirmDeleteName": "Are you sure you want to delete \"{name}\"?",
+  "common.confirmDeleteName": 'Are you sure you want to delete "{name}"?',
   "adminGold.m1": "expires in {v}s",
   "common.source": "Source",
   "adminIndex.m1": "{v} KYC requests awaiting review",
@@ -1642,7 +1695,7 @@ export const en: Record<string, string> = {
   "adminInvestmentRequestDetail.m1": "Reject request: {v}",
   "common.cityComma": "{v}, ",
   "adminLands.m1": "Risk: {v}",
-  "adminWallets.m1": "Are you sure you want to delete wallet \"{v}\"?",
+  "adminWallets.m1": 'Are you sure you want to delete wallet "{v}"?',
   "assetAllocation.m1": "SAK price now {v}",
   "convert.m1": "= {v} g",
   "convert.directionBuy": "Buy — USD to SAK",
@@ -1654,9 +1707,11 @@ export const en: Record<string, string> = {
   "convert.netAfterDiscount": "Net after discount",
   "convert.netSak": "≈ {v} SAK",
   "convert.statusEnoughTitle": "The net is enough — choose a gold unit.",
-  "convert.statusEnoughBody": "The net {net} covers at least one unit. Units you cannot cover are dimmed.",
+  "convert.statusEnoughBody":
+    "The net {net} covers at least one unit. Units you cannot cover are dimmed.",
   "convert.statusNotEnoughTitle": "The net is not enough to buy one gold unit.",
-  "convert.statusNotEnoughBody": "Your amount stays in USD; you are {gap} short of the cheapest unit ({unit}).",
+  "convert.statusNotEnoughBody":
+    "Your amount stays in USD; you are {gap} short of the cheapest unit ({unit}).",
   "convert.buyAssetInstead": "Buy an asset instead",
   "convert.goldUnitsTitle": "Available gold units",
   "convert.sakPriceNote": "SAK price {price} · 1 SAK = {g} g",
@@ -1666,7 +1721,8 @@ export const en: Record<string, string> = {
   "convert.ctaNotEnough": "Enter an amount that covers one gold unit",
   "convert.ctaConvert": "Convert {net} into {unit} — {sak} SAK",
   "convert.purchaseUnavailable": "Buying gold units is not available yet.",
-  "convert.sellSecondaryNote": "Need to sell SAK for USD? Choose the sell direction — available, but secondary on this page.",
+  "convert.sellSecondaryNote":
+    "Need to sell SAK for USD? Choose the sell direction — available, but secondary on this page.",
   "convert.unitLira": "Gold lira",
   "convert.unitHalfOunce": "Half ounce",
   "convert.unitOunce": "Ounce",
@@ -1675,7 +1731,8 @@ export const en: Record<string, string> = {
   "dashboard.m1": "{v} active holdings",
   "dashboard.m2": "= {v} g of gold",
   "dashboard.m3": " (in {v} days)",
-  "dashboard.m4": "You have {v} investment request(s) in progress — a request becomes ownership after payment and admin approval",
+  "dashboard.m4":
+    "You have {v} investment request(s) in progress — a request becomes ownership after payment and admin approval",
   "investmentRequestDetail.m1": "Via broker: {v}",
   "common.perOunce": "/ oz",
   "performance.m1": "Unrealized + realized",
@@ -1786,18 +1843,22 @@ export const en: Record<string, string> = {
   "about.k10000": "We solve this through digital fractionalization: every",
   "about.k10001": "high cost, legal complexity, lack of transparency, and no liquidity.",
   "about.k10002": "plot of land is divided into units",
-  "about.k10003": "purchasable with small amounts, and each unit equals 0.1 gram of gold — so your investment value is stable",
+  "about.k10003":
+    "purchasable with small amounts, and each unit equals 0.1 gram of gold — so your investment value is stable",
   "about.k10004": "and protected.",
-  "about.k10005": "SAK is not a cryptocurrency — it is an internal digital ownership unit, documented with digital ownership contracts",
+  "about.k10005":
+    "SAK is not a cryptocurrency — it is an internal digital ownership unit, documented with digital ownership contracts",
   "about.k10006": "signed by the company’s lawyers.",
   "assetslandId.k10000": ",",
   "assetslandId.k10001": "From",
   "assetslandId.k10002": "Number of SAK units",
   "assetslandId.k10003": "Register to invest",
   "assetslandId.k10004": "Complete identity verification first",
-  "assetslandId.k10005": "An investment request is created — it only becomes ownership after payment and admin review",
+  "assetslandId.k10005":
+    "An investment request is created — it only becomes ownership after payment and admin review",
   "authForgot-password.k10000": "Sent successfully",
-  "authForgot-password.k10001": "A password reset link has been sent to your email. Please check your inbox",
+  "authForgot-password.k10001":
+    "A password reset link has been sent to your email. Please check your inbox",
   "authForgot-password.k10002": "as well.",
   "authForgot-password.k10003": "Back to sign in",
   "authForgot-password.k10004": "Forgot password?",
@@ -1805,7 +1866,8 @@ export const en: Record<string, string> = {
   "authForgot-password.k10006": "Email",
   "authForgot-password.k10007": "Back to sign in",
   "authReset-password.k10000": "Reset successfully",
-  "authReset-password.k10001": "Password changed successfully. You can now sign in with your new password.",
+  "authReset-password.k10001":
+    "Password changed successfully. You can now sign in with your new password.",
   "authReset-password.k10002": "Sign in",
   "authReset-password.k10003": "Reset password",
   "authReset-password.k10004": "New password",
@@ -1817,9 +1879,11 @@ export const en: Record<string, string> = {
   "authVerify-email.k10003": "Email",
   "authVerify-email.k10004": "Back to sign in",
   "auth.k10000": "By continuing you agree to the Terms of Use and the investment mechanism.",
-  "auth.k10001": "Every SAK unit equals 0.1 gram of gold and represents a documented share in a real asset.",
+  "auth.k10001":
+    "Every SAK unit equals 0.1 gram of gold and represents a documented share in a real asset.",
   "auth.k10002": "Back to home",
-  "auth.k10003": "Required documents are verified when you submit your application; broker permissions are only granted",
+  "auth.k10003":
+    "Required documents are verified when you submit your application; broker permissions are only granted",
   "auth.k10004": "after admin approval.",
   "auth.k10005": "or",
   "auth.k10006": "Email or account number",
@@ -1829,18 +1893,24 @@ export const en: Record<string, string> = {
   "brokerBookings.k10000": "Asset:",
   "brokerBookings.k10001": "Approve",
   "brokerClients.k10000": "Leads",
-  "brokerIndex.k10000": "Your broker account is currently suspended. Please contact administration for details.",
+  "brokerIndex.k10000":
+    "Your broker account is currently suspended. Please contact administration for details.",
   "brokerIndex.k10001": "Your profile is approved — you are now in the broker dashboard.",
-  "brokerIndex.k10002": "Your broker application was rejected. You may review the data or contact administration.",
-  "brokerIndex.k10003": "Your application is under review. Broker permissions will be available after approval.",
+  "brokerIndex.k10002":
+    "Your broker application was rejected. You may review the data or contact administration.",
+  "brokerIndex.k10003":
+    "Your application is under review. Broker permissions will be available after approval.",
   "brokerIndex.k10004": "Edit profile",
   "brokerIndex.k10005": "View all",
-  "brokerIndex.k10006": "Broker operation permissions (investment requests, viewings, bookings, commissions) are granted after",
-  "brokerIndex.k10007": "your profile is approved. You can update your profile data and check the application status on the profile page",
+  "brokerIndex.k10006":
+    "Broker operation permissions (investment requests, viewings, bookings, commissions) are granted after",
+  "brokerIndex.k10007":
+    "your profile is approved. You can update your profile data and check the application status on the profile page",
   "brokerIndex.k10008": ".",
   "brokerInvestment-requests.k10000": "Total requests:",
   "brokerInvestment-requests.k10001": "Client:",
-  "brokerProfile.k10000": "After submission, the profile is verified by administration before broker permissions are granted.",
+  "brokerProfile.k10000":
+    "After submission, the profile is verified by administration before broker permissions are granted.",
   "brokerReferrals.k10000": "Code:",
   "brokerViewings.k10000": "Asset:",
   "brokerViewings.k10001": "Complete",
@@ -1853,7 +1923,8 @@ export const en: Record<string, string> = {
   "home.k10001": ",",
   "home.k10002": "Your investment portfolio starts",
   "home.k10003": "Investment amount (USD)",
-  "home.k10004": "Join investors who own real, documented shares in land and income-generating assets.",
+  "home.k10004":
+    "Join investors who own real, documented shares in land and income-generating assets.",
   "home.k10005": "Create your free account",
   "projects.k10000": ",",
   "_authenticatedAdminBroker-applications.k10000": "• Submitted:",
@@ -1887,8 +1958,10 @@ export const en: Record<string, string> = {
   "_authenticatedAdminGold.k10000": "Ounce price (USD)",
   "_authenticatedAdminGold.k10001": "Gram price (USD)",
   "_authenticatedAdminGold.k10002": "Page",
-  "_authenticatedAdminGold.k10003": "Used only when the pricing provider is down. Enter the ounce price in USD with a clear reason — the",
-  "_authenticatedAdminGold.k10004": "change (old and new value, reason, and user) is recorded in the audit log and the price is flagged",
+  "_authenticatedAdminGold.k10003":
+    "Used only when the pricing provider is down. Enter the ounce price in USD with a clear reason — the",
+  "_authenticatedAdminGold.k10004":
+    "change (old and new value, reason, and user) is recorded in the audit log and the price is flagged",
   "_authenticatedAdminGold.k10005": "Cancel",
   "_authenticatedAdminGold.k10006": "Cancel",
   "_authenticatedAdminGold.k10007": "Delete",
@@ -1904,7 +1977,8 @@ export const en: Record<string, string> = {
   "_authenticatedAdminInvestment-requestsid.k10003": "Request source",
   "_authenticatedAdminInvestment-requestsid.k10004": "Request timeline",
   "_authenticatedAdminInvestment-requestsid.k10005": "Confirm",
-  "_authenticatedAdminInvestment-requestsid.k10006": "The investor will be notified with the reason and can upload new proof.",
+  "_authenticatedAdminInvestment-requestsid.k10006":
+    "The investor will be notified with the reason and can upload new proof.",
   "_authenticatedAdminInvestment-requestsid.k10007": "Cancel",
   "_authenticatedAdminInvestment-requestsid.k10008": "Confirm rejection",
   "_authenticatedAdminInvestorsid.k10000": "Deleted at",
@@ -1986,7 +2060,8 @@ export const en: Record<string, string> = {
   "_authenticatedAdminWallets.k10003": "Delete",
   "_authenticatedAsset-allocation.k10000": "Units:",
   "_authenticatedAsset-allocation.k10001": "Value:",
-  "_authenticatedAsset-allocation.k10002": "No asset type data available yet — it will appear once available.",
+  "_authenticatedAsset-allocation.k10002":
+    "No asset type data available yet — it will appear once available.",
   "_authenticatedCertificates.k10000": "Asset",
   "_authenticatedCertificates.k10001": "SAK",
   "_authenticatedCertificates.k10002": "Location",
@@ -2007,11 +2082,16 @@ export const en: Record<string, string> = {
   "_authenticatedInvestment-requestsidpayment.k10001": "Payment method & instructions",
   "_authenticatedInvestment-requestsidpayment.k10002": "Previous proof was rejected:",
   "_authenticatedInvestment-requestsidpayment.k10003": "Payment proof",
-  "_authenticatedInvestment-requestsidpayment.k10004": "Administration confirmation of the received amount.",
-  "_authenticatedInvestment-requestsidpayment.k10005": "Complete the payment using the selected method, then attach the payment proof (image or PDF) below.",
-  "_authenticatedInvestment-requestsidpayment.k10006": "Payment confirmed — your request now awaits admin approval and execution.",
-  "_authenticatedInvestment-requestsidpayment.k10007": "Payment proof is currently under review — you will be notified as soon as the decision is issued.",
-  "_authenticatedInvestment-requestsidpayment.k10008": "This page is not available for the request’s current status.",
+  "_authenticatedInvestment-requestsidpayment.k10004":
+    "Administration confirmation of the received amount.",
+  "_authenticatedInvestment-requestsidpayment.k10005":
+    "Complete the payment using the selected method, then attach the payment proof (image or PDF) below.",
+  "_authenticatedInvestment-requestsidpayment.k10006":
+    "Payment confirmed — your request now awaits admin approval and execution.",
+  "_authenticatedInvestment-requestsidpayment.k10007":
+    "Payment proof is currently under review — you will be notified as soon as the decision is issued.",
+  "_authenticatedInvestment-requestsidpayment.k10008":
+    "This page is not available for the request’s current status.",
   "_authenticatedInvestment-requestsidpayment.k10009": "View uploaded proof",
   "_authenticatedInvestment-requestsidpayment.k10010": "Back to request details",
   "_authenticatedInvestment-requestsid.k10000": "Investment",
@@ -2025,7 +2105,8 @@ export const en: Record<string, string> = {
   "_authenticatedInvestment-requests.k10004": "My investments",
   "_authenticatedKyc.k10000": "Verification status (KYC)",
   "_authenticatedKyc.k10001": "You can now deposit, invest, and withdraw freely.",
-  "_authenticatedKyc.k10002": "Our team will review your documents and notify you of the result soon.",
+  "_authenticatedKyc.k10002":
+    "Our team will review your documents and notify you of the result soon.",
   "_authenticatedMarketplace.k10000": "Browse assets",
   "_authenticatedMarketplace.k10001": "Buy SAK",
   "_authenticatedMarketplace.k10002": "Sell SAK",
@@ -2034,15 +2115,20 @@ export const en: Record<string, string> = {
   "_authenticatedMarketplace.k10005": "months",
   "_authenticatedMarketplace.k10006": "— available",
   "_authenticatedMarketplace.k10007": "Available inventory:",
-  "_authenticatedMarketplace.k10008": "An investment request is created and reviewed by administration before execution. Your funds are used directly from the wallet",
-  "_authenticatedMarketplace.k10009": "and the units are transferred to your holding on the asset after approval.",
+  "_authenticatedMarketplace.k10008":
+    "An investment request is created and reviewed by administration before execution. Your funds are used directly from the wallet",
+  "_authenticatedMarketplace.k10009":
+    "and the units are transferred to your holding on the asset after approval.",
   "_authenticatedMarketplace.k10010": "Number of SAK units",
   "_authenticatedMarketplace.k10011": "Transfer method",
   "_authenticatedMarketplace.k10012": "From a specific holding (optional)",
   "_authenticatedMarketplace.k10013": "Platform fees (",
-  "_authenticatedMarketplace.k10014": "The price is locked when the request is submitted; the amount is converted after admin approval.",
-  "_authenticatedMarketplace.k10015": "Units are frozen immediately and the order is priced at the current market rate; proceeds are then converted to cash after",
-  "_authenticatedMarketplace.k10016": "admin approval, in line with anti-money-laundering (AML) rules.",
+  "_authenticatedMarketplace.k10014":
+    "The price is locked when the request is submitted; the amount is converted after admin approval.",
+  "_authenticatedMarketplace.k10015":
+    "Units are frozen immediately and the order is priced at the current market rate; proceeds are then converted to cash after",
+  "_authenticatedMarketplace.k10016":
+    "admin approval, in line with anti-money-laundering (AML) rules.",
   "_authenticatedMarketplace.k10017": "View full transaction history",
   "_authenticatedNotifications.k10000": "Mark all as read",
   "_authenticatedPayment-methods.k10000": "default",
@@ -2052,7 +2138,8 @@ export const en: Record<string, string> = {
   "_authenticatedPayment-methods.k10004": "Set as default",
   "_authenticatedPerformance.k10000": "Total:",
   "_authenticatedPerformance.k10001": "Retry",
-  "_authenticatedPerformance.k10002": "Valuation is based on actual gold price points at each period",
+  "_authenticatedPerformance.k10002":
+    "Valuation is based on actual gold price points at each period",
   "_authenticatedPerformance.k10003": "Distribution period",
   "_authenticatedPerformance.k10004": "Realized return (USD)",
   "_authenticatedPerformance.k10005": "Audit record of completed distributions on your investments",
@@ -2062,7 +2149,8 @@ export const en: Record<string, string> = {
   "_authenticatedPerformance.k10009": "Return (USD)",
   "_authenticatedPerformance.k10010": "Return (SAK)",
   "_authenticatedPerformance.k10011": "Date",
-  "_authenticatedPerformance.k10012": "Your investment value within each plot, linked to its project",
+  "_authenticatedPerformance.k10012":
+    "Your investment value within each plot, linked to its project",
   "_authenticatedPerformance.k10013": "Browse the market",
   "_authenticatedPerformance.k10014": "Asset / project",
   "_authenticatedPerformance.k10015": "Your investment",
@@ -2085,7 +2173,8 @@ export const en: Record<string, string> = {
   "_authenticatedReal-assets.k10003": "Asset details",
   "_authenticatedSak-balance.k10000": "Available:",
   "_authenticatedSak-balance.k10001": "Frozen:",
-  "_authenticatedSak-gold.k10000": "SAK is a digital currency linked to gold: every SAK unit equals",
+  "_authenticatedSak-gold.k10000":
+    "SAK is a digital currency linked to gold: every SAK unit equals",
   "_authenticatedSak-gold.k10001": "grams of gold",
   "_authenticatedSak-gold.k10002": ") — live update is currently unavailable",
   "_authenticatedSak-gold.k10003": "Market data stored via the live pricing provider",
@@ -2093,25 +2182,31 @@ export const en: Record<string, string> = {
   "_authenticatedSak-gold.k10005": "Market value (estimate)",
   "_authenticatedSettings.k10000": "Last activity:",
   "_authenticatedSettings.k10001": "Remove photo",
-  "_authenticatedSettings.k10002": "Account number and email are read-only and cannot be changed here.",
+  "_authenticatedSettings.k10002":
+    "Account number and email are read-only and cannot be changed here.",
   "_authenticatedSettings.k10003": "Change password",
-  "_authenticatedSettings.k10004": "After changing the password you will be signed out of all other devices automatically.",
+  "_authenticatedSettings.k10004":
+    "After changing the password you will be signed out of all other devices automatically.",
   "_authenticatedSettings.k10005": "Devices & sessions",
   "_authenticatedSettings.k10006": "This device",
   "_authenticatedSettings.k10007": "End session",
   "_authenticatedSettings.k10008": "Two-factor authentication (2FA)",
   "_authenticatedSettings.k10009": "Required before depositing, investing, or withdrawing",
-  "_authenticatedSettings.k10010": "Your verification request is under review and you will be notified of the result.",
+  "_authenticatedSettings.k10010":
+    "Your verification request is under review and you will be notified of the result.",
   "_authenticatedSettings.k10011": "Control which in-app notification types you receive.",
-  "_authenticatedSettings.k10012": "Currently in-app notifications only. Email and SMS channels are coming in a later",
+  "_authenticatedSettings.k10012":
+    "Currently in-app notifications only. Email and SMS channels are coming in a later",
   "_authenticatedSettings.k10013": "update.",
   "_authenticatedSettings.k10014": "Language",
-  "_authenticatedSettings.k10015": "The platform currently supports Arabic only with a right-to-left (RTL) interface.",
+  "_authenticatedSettings.k10015":
+    "The platform currently supports Arabic only with a right-to-left (RTL) interface.",
   "_authenticatedSettings.k10016": "Arabic (RTL)",
   "_authenticatedSettings.k10017": "Enabled",
   "_authenticatedSettings.k10018": "Not available yet",
   "_authenticatedSettings.k10019": "Appearance",
-  "_authenticatedSettings.k10020": "The platform currently has a light interface only; dark mode is coming in a later update.",
+  "_authenticatedSettings.k10020":
+    "The platform currently has a light interface only; dark mode is coming in a later update.",
   "_authenticatedSettings.k10021": "Enabled",
   "_authenticatedSettings.k10022": "Not available yet",
   "_authenticatedSupport.k10000": "Back to tickets",
@@ -2127,7 +2222,8 @@ export const en: Record<string, string> = {
   "_authenticatedWallet.k10002": "No payment method added yet.",
   "_authenticatedWallet.k10003": "SAK at today’s price",
   "_authenticatedWallet.k10004": "No payment method added yet.",
-  "_authenticatedWallet.k10005": "The amount is returned via the same deposit method (AML policy) and deducted from your SAK balance at the",
+  "_authenticatedWallet.k10005":
+    "The amount is returned via the same deposit method (AML policy) and deducted from your SAK balance at the",
   "_authenticatedWallet.k10006": "approval-time price.",
   "_authenticatedWallet.k10007": "Add a payment method",
   "_authenticatedWallet.k10008": "Amount (USD)",
@@ -2167,7 +2263,8 @@ export const en: Record<string, string> = {
   "authLabels.m4": "Phone number (optional)",
   "authLabels.m5": "Password",
   "authLabels.m6": "Confirm password",
-  "authLabels.m7": "At least 10 characters, including an uppercase letter, a lowercase letter, a number, and a special character.",
+  "authLabels.m7":
+    "At least 10 characters, including an uppercase letter, a lowercase letter, a number, and a special character.",
   "authLabels.m8": "I agree to the Terms of Use, the investment mechanism, and the Privacy Policy",
   "authLabels.m9": "Already have an account?",
   "authLabels.m10": "Sign in",
@@ -2215,7 +2312,8 @@ export const en: Record<string, string> = {
   "validation.dateFormat": "Date must be in YYYY-MM-DD format",
   "validation.dateFuture": "Date cannot be in the future",
   "validation.datePast": "Date cannot be in the past",
-  "validation.telegramUsername": "Telegram username can only contain letters, numbers, and underscores",
+  "validation.telegramUsername":
+    "Telegram username can only contain letters, numbers, and underscores",
   "validation.callingCodeFormat": "Country calling code must be in format +X, +XX, +XXX, or +XXXX",
   "validation.minLengthArabic": "Must be at least 2 characters",
   "navigation.adminNotifications": "Notifications",
@@ -2235,10 +2333,12 @@ export const en: Record<string, string> = {
   "navigation.publicContact": "Contact us",
   "auth.signIn": "Sign in",
   "auth.startInvesting": "Start investing",
-  "public.footerTagline": "A digital investment platform for real assets — farmland, hotels and warehouses — via SAK units linked to the gold price.",
+  "public.footerTagline":
+    "A digital investment platform for real assets — farmland, hotels and warehouses — via SAK units linked to the gold price.",
   "public.links": "Links",
   "public.disclaimerTitle": "Disclaimer",
-  "public.disclaimerBody": "SAK is not a cryptocurrency — it is an internal bookkeeping digital ownership unit. Investing in real assets involves risk, and past returns do not guarantee future returns.",
+  "public.disclaimerBody":
+    "SAK is not a cryptocurrency — it is an internal bookkeeping digital ownership unit. Investing in real assets involves risk, and past returns do not guarantee future returns.",
   "public.copyright": "© {year} SAK100 — Secure Asset Keys. All rights reserved.",
   "root.notFoundTitle": "Page not found",
   "root.notFoundBody": "The page you are looking for does not exist or has been moved.",
@@ -2248,7 +2348,8 @@ export const en: Record<string, string> = {
   "root.tryAgain": "Try again",
   "root.home": "Home",
   "root.metaTitle": "SAK100 — Real Asset Investment Platform",
-  "root.metaDescription": "Invest in real farmland and assets with SAK digital units linked to gold. Full transparency and documented ownership.",
+  "root.metaDescription":
+    "Invest in real farmland and assets with SAK digital units linked to gold. Full transparency and documented ownership.",
   "status.transferred": "Transferred",
   "status.superseded": "Superseded",
   "status.revoked": "Revoked",
@@ -2303,7 +2404,8 @@ export const en: Record<string, string> = {
   "hero.ownLine1": "Own",
   "hero.ownHighlight": "real assets",
   "hero.ownLine2": "backed by gold",
-  "hero.descEn": "Every SAK unit equals 0.1 gram of gold and represents a documented share in a real asset.",
+  "hero.descEn":
+    "Every SAK unit equals 0.1 gram of gold and represents a documented share in a real asset.",
   "hero.ctaEn": "Start investing now",
   "notifications.pageTitle": "Notifications",
   "notifications.markAllRead": "Mark all as read",
@@ -2391,7 +2493,8 @@ export const en: Record<string, string> = {
   "support.ticketNumberCol": "Ticket #",
   "support.messageCount": "{v} messages",
   "support.emptyTitle": "No tickets yet",
-  "support.emptyDescription": "Create a support ticket and its history and team replies will appear here.",
+  "support.emptyDescription":
+    "Create a support ticket and its history and team replies will appear here.",
   "support.adminEmptyTitle": "No tickets match the current filters",
   "support.auditAction.created": "Ticket created",
   "support.auditAction.replied": "Reply sent",
@@ -2484,7 +2587,8 @@ export const en: Record<string, string> = {
   "profile.helper.phone": "Enter your phone number without the country code",
   "profile.helper.whatsapp": "Enter your WhatsApp number, or check 'Same as phone'",
   "profile.helper.whatsappSameAsPhone": "Use the same number as your phone for WhatsApp",
-  "profile.helper.telegram": "Enter your Telegram username (letters, numbers, underscores only, optional @)",
+  "profile.helper.telegram":
+    "Enter your Telegram username (letters, numbers, underscores only, optional @)",
   "profile.helper.country": "Select your country of residence",
   "profile.helper.city": "Select your city (requires country selection first)",
   "profile.helper.governorate": "Enter your governorate, state, or region",
@@ -2517,7 +2621,8 @@ export const en: Record<string, string> = {
   "dashboard.eyebrow": "Welcome back",
   "dashboard.welcome": "Hello, {name}",
   "dashboard.welcomeFallback": "Investor",
-  "dashboard.subtitle": "Track your investments, monitor performance, and manage your portfolio all in one place.",
+  "dashboard.subtitle":
+    "Track your investments, monitor performance, and manage your portfolio all in one place.",
   "dashboard.completion": "Profile completion",
   "impersonation.access": "Access",
   "impersonation.adminLabel": "Admin:",
@@ -2560,16 +2665,20 @@ export const en: Record<string, string> = {
   "assetBuilder.draft": "Draft",
   "assetBuilder.nameEn": "Name (English)",
   "assetBuilder.nameAr": "Name (Arabic)",
-  "assetBuilder.slugHint": "Lowercase letters, numbers and single hyphens only (max 50 characters).",
-  "assetBuilder.invalidSlug": "Use lowercase letters, numbers and single hyphens only (max 50 characters).",
+  "assetBuilder.slugHint":
+    "Lowercase letters, numbers and single hyphens only (max 50 characters).",
+  "assetBuilder.invalidSlug":
+    "Use lowercase letters, numbers and single hyphens only (max 50 characters).",
   "assetBuilder.reservedSlug": "This slug is reserved. Choose a different one.",
   "assetBuilder.duplicateSlug": "An asset type with this slug already exists.",
-  "assetBuilder.invalidFieldKey": "Use a lowercase letter followed by letters, numbers or underscores (max 80 characters).",
+  "assetBuilder.invalidFieldKey":
+    "Use a lowercase letter followed by letters, numbers or underscores (max 80 characters).",
   "assetBuilder.reservedFieldKey": "This field key is reserved. Choose a different one.",
   "assetBuilder.duplicateFieldKey": "A field with this key already exists for this asset type.",
   "assetBuilder.systemTypeLocked": "System asset types cannot be modified or archived.",
   "assetBuilder.fieldTypeLocked": "A field's key and type cannot be changed after creation.",
-  "assetBuilder.validationRequestFailed": "The request was rejected. Review the highlighted fields and try again.",
+  "assetBuilder.validationRequestFailed":
+    "The request was rejected. Review the highlighted fields and try again.",
   "customAssets.category": "Category",
   "customAssets.allCategories": "All categories",
   "customAssets.filterByCategory": "Filter by category",
@@ -2781,9 +2890,11 @@ export const en: Record<string, string> = {
   "adminCustomer.header.lastLogin": "Last login",
   "adminCustomer.header.loadFailed": "Could not load the customer",
   "adminCustomer.impersonation.title": "Customer console unavailable while impersonating",
-  "adminCustomer.impersonation.body": "This console requires your own staff session so every read and action is attributed to you. Return to the admin account to continue.",
+  "adminCustomer.impersonation.body":
+    "This console requires your own staff session so every read and action is attributed to you. Return to the admin account to continue.",
   "adminCustomer.statusDialog.title": "Change status to {status}",
-  "adminCustomer.statusDialog.hint": "This changes the customer's account status. The change is audited with your identity and reason.",
+  "adminCustomer.statusDialog.hint":
+    "This changes the customer's account status. The change is audited with your identity and reason.",
   "adminCustomer.statusAction.active": "Activate",
   "adminCustomer.statusAction.suspended": "Suspend",
   "adminCustomer.statusAction.inactive": "Suspend",
@@ -2839,7 +2950,8 @@ export const en: Record<string, string> = {
   "adminCustomer.overview.kycStatus": "KYC status",
   "adminCustomer.overview.role": "Role",
   "adminCustomer.overview.financialSummary": "Financial summary",
-  "adminCustomer.overview.financialNote": "Every figure below is derived from the ledger and current SAK price. Read-only.",
+  "adminCustomer.overview.financialNote":
+    "Every figure below is derived from the ledger and current SAK price. Read-only.",
   "adminCustomer.overview.sakOwned": "SAK owned",
   "adminCustomer.overview.sakPrice": "SAK price",
   "adminCustomer.overview.deposits": "Deposits",
@@ -2852,7 +2964,8 @@ export const en: Record<string, string> = {
   "adminCustomer.overview.walletStatus": "Wallet status",
   "adminCustomer.profile.edit": "Edit profile",
   "adminCustomer.profile.editTitle": "Edit customer profile",
-  "adminCustomer.profile.editHint": "Only changed fields are sent. The edit is audited with your identity and reason.",
+  "adminCustomer.profile.editHint":
+    "Only changed fields are sent. The edit is audited with your identity and reason.",
   "adminCustomer.profile.reasonHint": "Why is this profile being corrected?",
   "adminCustomer.profile.noChanges": "No changes to save.",
   "adminCustomer.profile.saveFailed": "Could not save the profile.",
@@ -2866,7 +2979,8 @@ export const en: Record<string, string> = {
   "adminCustomer.wallet.details": "Wallet details",
   "adminCustomer.wallet.none": "No wallet",
   "adminCustomer.wallet.noneHint": "This customer does not have a wallet yet.",
-  "adminCustomer.wallet.readOnlyNote": "Balances are read-only here. Money moves through deposits, withdrawals and investments so every change stays ledger-backed.",
+  "adminCustomer.wallet.readOnlyNote":
+    "Balances are read-only here. Money moves through deposits, withdrawals and investments so every change stays ledger-backed.",
   "adminCustomer.investments.title": "Investments",
   "adminCustomer.investments.sub.holdings": "Holdings",
   "adminCustomer.investments.sub.orders": "Orders",
@@ -2886,7 +3000,8 @@ export const en: Record<string, string> = {
   "adminCustomer.orders.empty": "No orders",
   "adminCustomer.orders.emptyHint": "This customer has not placed any orders.",
   "adminCustomer.investmentRequests.title": "Investment requests",
-  "adminCustomer.investmentRequests.hint": "Review requests and their payment proof. Approval requires a confirmed payment.",
+  "adminCustomer.investmentRequests.hint":
+    "Review requests and their payment proof. Approval requires a confirmed payment.",
   "adminCustomer.investmentRequests.empty": "No investment requests",
   "adminCustomer.investmentRequests.emptyHint": "This customer has not requested an investment.",
   "adminCustomer.investmentRequests.unitPrice": "Unit price snapshot",
@@ -2899,13 +3014,16 @@ export const en: Record<string, string> = {
   "adminCustomer.investmentRequests.viewProof": "View proof",
   "adminCustomer.investmentRequests.confirmPayment": "Confirm payment",
   "adminCustomer.investmentRequests.confirmPaymentTitle": "Confirm investment payment",
-  "adminCustomer.investmentRequests.confirmPaymentHint": "Confirm only after the transfer is verified in the bank account.",
+  "adminCustomer.investmentRequests.confirmPaymentHint":
+    "Confirm only after the transfer is verified in the bank account.",
   "adminCustomer.investmentRequests.rejectPayment": "Reject payment",
   "adminCustomer.investmentRequests.rejectPaymentTitle": "Reject investment payment",
-  "adminCustomer.investmentRequests.rejectPaymentHint": "The customer sees this note. A reason is required.",
+  "adminCustomer.investmentRequests.rejectPaymentHint":
+    "The customer sees this note. A reason is required.",
   "adminCustomer.investmentRequests.paymentFirst": "Payment must be confirmed before approval",
   "adminCustomer.investmentRequests.decisionTitle": "Set request to {action}",
-  "adminCustomer.investmentRequests.decisionHint": "This decision is audited with your identity and reason.",
+  "adminCustomer.investmentRequests.decisionHint":
+    "This decision is audited with your identity and reason.",
   "adminCustomer.investmentAction.under_review": "Move to review",
   "adminCustomer.investmentAction.approved": "Approve",
   "adminCustomer.investmentAction.rejected": "Reject",
@@ -2942,7 +3060,8 @@ export const en: Record<string, string> = {
   "adminCustomer.payments.viewProof": "View proof",
   "adminCustomer.payments.approve": "Approve",
   "adminCustomer.payments.approveTitle": "Approve request",
-  "adminCustomer.payments.approveHint": "This posts to the customer's wallet and ledger. Confirm the funds were verified.",
+  "adminCustomer.payments.approveHint":
+    "This posts to the customer's wallet and ledger. Confirm the funds were verified.",
   "adminCustomer.payments.reject": "Reject",
   "adminCustomer.payments.rejectTitle": "Reject request",
   "adminCustomer.payments.rejectHint": "The customer sees this reason. A reason is required.",
@@ -2961,7 +3080,8 @@ export const en: Record<string, string> = {
   "adminCustomer.kyc.notes": "Notes",
   "adminCustomer.kyc.approve": "Approve",
   "adminCustomer.kyc.approveTitle": "Approve KYC",
-  "adminCustomer.kyc.approveHint": "Approve only when the documents are legible and match the customer.",
+  "adminCustomer.kyc.approveHint":
+    "Approve only when the documents are legible and match the customer.",
   "adminCustomer.kyc.reject": "Reject",
   "adminCustomer.kyc.rejectTitle": "Reject KYC",
   "adminCustomer.kyc.rejectHint": "The customer sees this reason. A reason is required.",
@@ -2982,7 +3102,8 @@ export const en: Record<string, string> = {
   "adminCustomer.notifications.read": "Read",
   "adminCustomer.notifications.send": "Send notification",
   "adminCustomer.notifications.sendTitle": "Send a notification",
-  "adminCustomer.notifications.sendHint": "Delivered in-app to this customer only. The send is audited.",
+  "adminCustomer.notifications.sendHint":
+    "Delivered in-app to this customer only. The send is audited.",
   "adminCustomer.notifications.titleField": "Title",
   "adminCustomer.notifications.messageField": "Message",
   "adminCustomer.notifications.typeField": "Type",
@@ -3012,7 +3133,8 @@ export const en: Record<string, string> = {
   "adminCustomer.support.statusTitle": "Change ticket status to {status}",
   "adminCustomer.support.statusHint": "The status change is audited with your identity and reason.",
   "adminCustomer.documents.title": "Documents",
-  "adminCustomer.documents.hint": "Certificates are generated from holdings; downloads require your staff session.",
+  "adminCustomer.documents.hint":
+    "Certificates are generated from holdings; downloads require your staff session.",
   "adminCustomer.documents.certificate": "Ownership certificate",
   "adminCustomer.documents.download": "Download",
   "adminCustomer.documents.empty": "No documents",
@@ -3047,10 +3169,12 @@ export const en: Record<string, string> = {
   "adminCustomer.toast.ticketUpdated": "Ticket updated",
   "adminCustomer.toast.fileFailed": "Could not open the file",
   "certificates.title": "Ownership certificates",
-  "certificates.subtitle": "Every certificate here is issued and signed by the platform. You can preview or download your active documents.",
+  "certificates.subtitle":
+    "Every certificate here is issued and signed by the platform. You can preview or download your active documents.",
   "certificates.count": "{v} certificates",
   "certificates.empty": "No certificates yet",
-  "certificates.emptyHint": "Your ownership certificate will appear here once the platform issues it.",
+  "certificates.emptyHint":
+    "Your ownership certificate will appear here once the platform issues it.",
   "certificates.error": "Could not load your certificates.",
   "certificates.certificateNumber": "Certificate number",
   "certificates.type": "Type",
@@ -3070,7 +3194,8 @@ export const en: Record<string, string> = {
   "certificates.allTypes": "All types",
   "certificates.ownership": "Ownership",
   "certificates.assignment": "Assignment",
-  "certificates.transferredNotice": "This certificate was transferred to another investor. The document is no longer available to download.",
+  "certificates.transferredNotice":
+    "This certificate was transferred to another investor. The document is no longer available to download.",
   "certificates.transferredLabel": "Transferred",
   "certificates.noDocument": "Document unavailable",
   "certificates.remainingOwnership": "Remaining ownership",
@@ -3082,21 +3207,25 @@ export const en: Record<string, string> = {
   "certificates.reference": "Reference",
   "certificates.loading": "Loading certificates…",
   "adminCertificates.title": "Ownership certificates",
-  "adminCertificates.subtitle": "Issue ownership documents, record full or partial transfers, and keep the certificate history auditable.",
+  "adminCertificates.subtitle":
+    "Issue ownership documents, record full or partial transfers, and keep the certificate history auditable.",
   "adminCertificates.issue": "Issue certificate",
   "adminCertificates.issueTitle": "Issue ownership certificate",
-  "adminCertificates.issueHint": "Upload the signed document for an existing active investment. The investor cannot create certificates themselves.",
+  "adminCertificates.issueHint":
+    "Upload the signed document for an existing active investment. The investor cannot create certificates themselves.",
   "adminCertificates.selectInvestor": "Investor",
   "adminCertificates.selectInvestorHint": "Search by name, email or account number.",
   "adminCertificates.selectHolding": "Investment",
-  "adminCertificates.noEligibleHoldings": "This investor has no active investment without a certificate.",
+  "adminCertificates.noEligibleHoldings":
+    "This investor has no active investment without a certificate.",
   "adminCertificates.certificateNumber": "Certificate number",
   "adminCertificates.certificateNumberHint": "Leave empty to generate one automatically.",
   "adminCertificates.issuedAt": "Issuance date",
   "adminCertificates.notes": "Notes",
   "adminCertificates.reference": "Reference",
   "adminCertificates.file": "Certificate document",
-  "adminCertificates.fileHint": "PDF, PNG, JPG or WebP up to 15 MB. The file type is verified from its content.",
+  "adminCertificates.fileHint":
+    "PDF, PNG, JPG or WebP up to 15 MB. The file type is verified from its content.",
   "adminCertificates.submit": "Issue certificate",
   "adminCertificates.issuing": "Issuing…",
   "adminCertificates.issueSuccess": "Certificate issued successfully",
@@ -3105,7 +3234,8 @@ export const en: Record<string, string> = {
   "adminCertificates.invalidFile": "Unsupported file. Use PDF, PNG, JPG or WebP.",
   "adminCertificates.transfer": "Transfer ownership",
   "adminCertificates.transferTitle": "Transfer ownership",
-  "adminCertificates.transferHint": "A full transfer moves the entire remaining ownership. A partial transfer moves only the quantity you enter.",
+  "adminCertificates.transferHint":
+    "A full transfer moves the entire remaining ownership. A partial transfer moves only the quantity you enter.",
   "adminCertificates.recipient": "Recipient investor",
   "adminCertificates.searchRecipient": "Search recipient by name, email or account number",
   "adminCertificates.transferType": "Transfer type",
@@ -3116,12 +3246,14 @@ export const en: Record<string, string> = {
   "adminCertificates.transferDate": "Transfer date",
   "adminCertificates.assignmentNumber": "Assignment certificate number",
   "adminCertificates.assignmentFile": "Signed assignment certificate",
-  "adminCertificates.assignmentFileHint": "The signed waiver document given to the new owner. Required.",
+  "adminCertificates.assignmentFileHint":
+    "The signed waiver document given to the new owner. Required.",
   "adminCertificates.transferSubmit": "Record transfer",
   "adminCertificates.transferring": "Recording…",
   "adminCertificates.transferSuccess": "Ownership transfer recorded",
   "adminCertificates.transferError": "Could not record the transfer.",
-  "adminCertificates.fullTransferWarning": "The previous owner will keep the history but lose access to the document.",
+  "adminCertificates.fullTransferWarning":
+    "The previous owner will keep the history but lose access to the document.",
   "adminCertificates.changeStatus": "Change status",
   "adminCertificates.reason": "Reason",
   "adminCertificates.statusSuccess": "Certificate status updated",
@@ -3155,7 +3287,8 @@ export const en: Record<string, string> = {
   "adminCertificates.issuedBy": "Issued by",
   "adminCertificates.metadata": "Metadata",
   "adminCertificates.transferredAway": "Transferred away",
-  "adminCertificates.transferredAwayHint": "The previous owner can see this record but cannot open the document.",
+  "adminCertificates.transferredAwayHint":
+    "The previous owner can see this record but cannot open the document.",
   "adminCertificates.openFailed": "Could not open the certificate document.",
   "adminCertificates.statusActive": "Active",
   "adminCertificates.statusDraft": "Draft",
