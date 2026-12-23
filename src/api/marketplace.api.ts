@@ -19,6 +19,34 @@ export interface MarketplaceConvertInput {
   holdingId?: string | null;
 }
 
+export interface GoldUnitCatalogue {
+  units: Array<{
+    key: string;
+    weight_grams: number;
+    price_usd: string;
+    sak_equivalent: string | null;
+  }>;
+  sak_price_usd: string;
+  gram_price_usd: string;
+  purchase_discount_percent: number;
+  gold_unit_premium_percent: number;
+  source: string;
+  price_timestamp: string;
+  is_stale: boolean;
+}
+
+export interface GoldUnitPurchaseResult {
+  order: { id: string; status: string };
+  payment_request: { id: string; status: string; amount: string | number };
+  gold_unit: { key: string; weight_grams: number; price_usd: string };
+  amount_usd: string;
+  purchase_discount_percent: number;
+  purchase_discount_usd: string;
+  net_usd: string;
+  sak_equivalent: string;
+  sak_price_usd: string;
+}
+
 export const marketplaceApi = {
   getCatalog: () => apiClient.get("/marketplace/catalog"),
 
@@ -37,6 +65,11 @@ export const marketplaceApi = {
       method: input.method ?? "bank_transfer",
       holdingId: input.holdingId ?? null,
     }),
+
+  getGoldUnits: () => apiClient.get<{ data: GoldUnitCatalogue }>("/marketplace/gold-units"),
+
+  purchaseGoldUnit: (input: { unit: string; amountUsd: number }) =>
+    apiClient.post<{ data: GoldUnitPurchaseResult }>("/marketplace/gold-units/purchase", input),
 
   convert: (input: MarketplaceConvertInput) =>
     apiClient.post("/marketplace/convert", {
