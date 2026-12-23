@@ -25,33 +25,16 @@ export const Route = createFileRoute("/_authenticated/convert")({
   component: ConvertPage,
 });
 
-/** Purchase discount taken off the entered USD amount before the conversion. */
-const PURCHASE_DISCOUNT_PERCENT = 2;
-
-/**
- * Premium over spot added to every gold unit price. Set to 0 for now — change
- * it here and every unit card follows.
- */
-const GOLD_UNIT_PREMIUM_PERCENT = 0;
-
-/**
- * The marketplace only buys SAK against a land (POST /marketplace/buy needs a
- * landId), so there is no gold-unit purchase path on the server yet. While this
- * is false the conversion CTA stays inert instead of pretending the purchase
- * went through.
- */
-const GOLD_UNIT_PURCHASE_AVAILABLE = false;
-
 type GoldUnitKey = "lira" | "half_ounce" | "ounce" | "half_kilo" | "kilo";
 
-/** Weights are pure gold content in grams. */
-const GOLD_UNITS: Array<{ key: GoldUnitKey; grams: number; labelKey: string }> = [
-  { key: "lira", grams: 6.61, labelKey: "convert.unitLira" },
-  { key: "half_ounce", grams: 15.55, labelKey: "convert.unitHalfOunce" },
-  { key: "ounce", grams: 31.1, labelKey: "convert.unitOunce" },
-  { key: "half_kilo", grams: 500, labelKey: "convert.unitHalfKilo" },
-  { key: "kilo", grams: 1000, labelKey: "convert.unitKilo" },
-];
+/** Display labels for the units the server prices. */
+const GOLD_UNIT_LABELS: Record<string, string> = {
+  lira: "convert.unitLira",
+  half_ounce: "convert.unitHalfOunce",
+  ounce: "convert.unitOunce",
+  half_kilo: "convert.unitHalfKilo",
+  kilo: "convert.unitKilo",
+};
 
 const QUICK_AMOUNTS = [250, 500, 1200, 5000];
 
@@ -186,31 +169,38 @@ function ConvertPage() {
     (h: { status: string }) => h.status !== "sold",
   );
 
-  // Live gram price from the same gold feed that drives the SAK price.
-  const gramPriceUsd =
-    gold?.gram_price_usd != null && Number(gold.gram_price_usd) > 0
-      ? Number(gold.gram_price_usd)
-      : null;
   const sakToGoldRatio =
     config?.sak_to_gold_ratio != null && Number(config.sak_to_gold_ratio) > 0
       ? Number(config.sak_to_gold_ratio)
       : null;
 
+  // Every price on this page comes from the server catalogue, which prices each
+  // unit from the live gold quote. The client never computes a price.
+  const { data: catalogue } = useQuery({
+    queryKey: ["marketplace-gold-units"],
+    enabled: !!userId,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const res = await marketplaceApi.getGoldUnits();
+      return res.data.data;
+    },
+  });
+
   const units = useMemo(
     () =>
-      GOLD_UNITS.map((unit) => ({
-        ...unit,
-        priceUsd:
-          gramPriceUsd != null
-            ? unit.grams * gramPriceUsd * (1 + GOLD_UNIT_PREMIUM_PERCENT / 100)
-            : null,
-        sakEquivalent: sakToGoldRatio != null ? unit.grams / sakToGoldRatio : null,
+      (catalogue?.units ?? []).map((unit) => ({
+        key: unit.key as GoldUnitKey,
+        priceUsd: unit.price_usd != null ? Number(unit.price_usd) : null,
+        sakEquivalent: unit.sak_equivalent != null ? Number(unit.sak_equivalent) : null,
+        labelKey: GOLD_UNIT_LABELS[unit.key] ?? unit.key,
       })),
-    [gramPriceUsd, sakToGoldRatio],
+    [catalogue],
   );
 
+  const purchaseDiscountPercent = catalogue?.purchase_discount_percent ?? 0;
+
   const enteredUsd = Math.max(0, Number(amount) || 0);
-  const discountUsd = (enteredUsd * PURCHASE_DISCOUNT_PERCENT) / 100;
+  const discountUsd = (enteredUsd * purchaseDiscountPercent) / 100;
   const netUsd = enteredUsd - discountUsd;
   const netSak = price != null && price > 0 ? netUsd / price : null;
 
@@ -244,6 +234,31 @@ function ConvertPage() {
           ),
         )
       : 0;
+
+  const [buyResult, setBuyResult] = useState<{
+    payment_request: { id: string };
+  } | null>(null);
+
+  const buyMutation = useMutation({
+    mutationFn: async (input: { unit: string; amountUsd: number }) => {
+      const res = await marketplaceApi.purchaseGoldUnit(input);
+      return res.data.data;
+    },
+    onSuccess: (result) => {
+      setBuyResult({ payment_request: { id: result.payment_request.id } });
+      toast.success(
+        t("convert.purchasePending", { unit: result.gold_unit.key, sak: result.sak_equivalent }),
+      );
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["marketplace-gold-units"] });
+      queryClient.invalidateQueries({ queryKey: ["payment-requests"] });
+    },
+    onError: (err: unknown) => {
+      const e = err as { response?: { data?: { error?: { message?: string } } } };
+      const msg = e?.response?.data?.error?.message || (err as Error)?.message || "";
+      toast.error(msg || t("convert.purchaseError"));
+    },
+  });
 
   const navigate = useNavigate();
   const mutation = useMutation({
@@ -406,7 +421,7 @@ function ConvertPage() {
                   <div className="flex justify-between py-1">
                     <span className="text-muted-foreground">
                       {t("convert.purchaseDiscount")}{" "}
-                      <span className="num">{fmtNum(PURCHASE_DISCOUNT_PERCENT, 0)}%</span>
+                      <span className="num">{fmtNum(purchaseDiscountPercent, 0)}%</span>
                     </span>
                     <span className="num font-semibold text-destructive">
                       − {fmtUSD(discountUsd)}
@@ -539,14 +554,19 @@ function ConvertPage() {
 
                 <button
                   type="button"
-                  disabled={!GOLD_UNIT_PURCHASE_AVAILABLE || !isCovered || !activeUnit}
+                  onClick={() => {
+                    if (!activeUnit) return;
+                    setBuyResult(null);
+                    buyMutation.mutate({ unit: activeUnit.key, amountUsd: enteredUsd });
+                  }}
+                  disabled={buyMutation.isPending || !isCovered || !activeUnit || enteredUsd <= 0}
                   className="bg-gold-gradient mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
                 >
-                  {buyCtaLabel}
+                  {buyMutation.isPending ? t("_authenticatedConvert.k27") : buyCtaLabel}
                 </button>
-                {!GOLD_UNIT_PURCHASE_AVAILABLE && (
+                {buyResult && (
                   <p className="mt-2 text-center text-xs text-muted-foreground">
-                    {t("convert.purchaseUnavailable")}
+                    {t("convert.paymentRequestNote", { id: buyResult.payment_request.id })}
                   </p>
                 )}
 
